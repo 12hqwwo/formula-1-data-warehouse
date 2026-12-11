@@ -1,0 +1,455 @@
+﻿<DataSourceView xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine" dwd:design-time-name="25633d9a-d298-4bdb-b5e4-455b929ae2d3">
+  <ID>F1 DWH</ID>
+  <Name>F1 DWH</Name>
+  <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+  <Annotations>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ShowFriendlyNames</Name>
+      <Value>true</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:CurrentLayout</Name>
+      <Value>_ALL_TABLES_</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:SchemaRestriction</Name>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:RetrieveRelationships</Name>
+      <Value>true</Value>
+    </Annotation>
+  </Annotations>
+  <DataSourceID>F1 DWH</DataSourceID>
+  <Schema>
+    <xs:schema xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" id="F1_x0020_DWH">
+      <xs:element name="F1_x0020_DWH" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:design-time-name="88519fc3-607b-4280-8b01-042a01a8b133">
+        <xs:complexType>
+          <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:element name="dbo_DimDate" msprop:DbTableName="DimDate" msprop:FriendlyName="DimDate" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="f430a9ad-0873-4c08-92b3-eee733d8cc2b">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="DateKey" msprop:FriendlyName="DateKey" msprop:DbColumnName="DateKey" msprop:design-time-name="671699b8-da4e-4f49-832f-63cb5f7cb566" type="xs:int"/>
+                  <xs:element name="FullDate" msprop:FriendlyName="FullDate" msprop:DbColumnName="FullDate" msprop:design-time-name="67218313-2eb3-44eb-9450-a6b3ba2657b5" type="xs:dateTime"/>
+                  <xs:element name="Month" msprop:FriendlyName="Month" msprop:DbColumnName="Month" msprop:design-time-name="5b59360a-ad17-44fd-87c1-7445bb5c5bf3" type="xs:unsignedByte"/>
+                  <xs:element name="Year" msprop:FriendlyName="Year" msprop:DbColumnName="Year" msprop:design-time-name="3e8dc52e-65bc-48e0-9320-0186bbc72b32" type="xs:short"/>
+                  <xs:element name="Decade" msprop:FriendlyName="Decade" msprop:DbColumnName="Decade" msprop:design-time-name="3e76bab6-5076-4a9a-9fe9-11b7d5c55d28">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="10"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_DimRace" msprop:DbTableName="DimRace" msprop:FriendlyName="DimRace" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="2143585c-62a7-4db2-88f2-8d5a33eaa0e1">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="RaceKey" msprop:FriendlyName="RaceKey" msprop:DbColumnName="RaceKey" msprop:design-time-name="0fdb9e8b-f506-4a87-9724-e3d2f0ae482d" type="xs:int"/>
+                  <xs:element name="RaceID" msprop:FriendlyName="RaceID" msprop:DbColumnName="RaceID" msprop:design-time-name="bc6f4222-c0b4-467d-8f79-c79bc8fef95b" type="xs:int"/>
+                  <xs:element name="RaceName" msprop:FriendlyName="RaceName" msprop:DbColumnName="RaceName" msprop:design-time-name="ab5d33ae-2f0c-4e6f-b2b1-b5829ca7d372">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="100"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Season" msprop:FriendlyName="Season" msprop:DbColumnName="Season" msprop:design-time-name="3b27fb1d-8c7c-4b82-9d16-8265f81a018d" type="xs:short"/>
+                  <xs:element name="Round" msprop:FriendlyName="Round" msprop:DbColumnName="Round" msprop:design-time-name="815aa0e2-b455-454f-98f3-8bce550e693e" type="xs:unsignedByte"/>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_DimCircuit" msprop:DbTableName="DimCircuit" msprop:FriendlyName="DimCircuit" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="2799074a-f974-44fc-9a70-441eae16086c">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="CircuitKey" msprop:FriendlyName="CircuitKey" msprop:DbColumnName="CircuitKey" msprop:design-time-name="788f0711-898e-4cc8-948b-4d01ada992b0" type="xs:int"/>
+                  <xs:element name="CircuitID" msprop:FriendlyName="CircuitID" msprop:DbColumnName="CircuitID" msprop:design-time-name="361d0ffc-1cfd-4354-a0df-d6347876eaaa" type="xs:int"/>
+                  <xs:element name="CircuitName" msprop:FriendlyName="CircuitName" msprop:DbColumnName="CircuitName" msprop:design-time-name="2d53cbae-d268-4faa-9258-50528bc2c852">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="100"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Country" msprop:FriendlyName="Country" msprop:DbColumnName="Country" msprop:design-time-name="b505362a-edd9-443f-b0ee-fef80855b695" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="50"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_DimDriver" msprop:DbTableName="DimDriver" msprop:FriendlyName="DimDriver" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="9baadfc9-49e5-4090-a5d1-806aadef7785">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="DriverKey" msprop:FriendlyName="DriverKey" msprop:DbColumnName="DriverKey" msprop:design-time-name="a8fa346b-26c9-44af-9198-34f73b68934e" type="xs:int"/>
+                  <xs:element name="DriverID" msprop:FriendlyName="DriverID" msprop:DbColumnName="DriverID" msprop:design-time-name="b8ef1ecd-8581-469c-b9d4-7ac451b76f90" type="xs:int"/>
+                  <xs:element name="DriverNumber" msprop:FriendlyName="DriverNumber" msprop:DbColumnName="DriverNumber" msprop:design-time-name="7943e424-f93f-4b5e-a004-d720d316ff7d" type="xs:int" minOccurs="0"/>
+                  <xs:element name="FullName" msprop:FriendlyName="FullName" msprop:DbColumnName="FullName" msprop:design-time-name="f6653c54-0768-4501-8d30-989139a2e227">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="101"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Nationality" msprop:FriendlyName="Nationality" msprop:DbColumnName="Nationality" msprop:design-time-name="c42f71b6-8605-4449-b7d4-b5079383e517" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="50"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="StartDate" msprop:FriendlyName="StartDate" msprop:DbColumnName="StartDate" msprop:design-time-name="c86d2aa6-dfc0-4889-b0c6-d1f886b31334" type="xs:dateTime"/>
+                  <xs:element name="EndDate" msprop:FriendlyName="EndDate" msprop:DbColumnName="EndDate" msprop:design-time-name="b681fab9-9acb-4580-9f43-07967ee09f81" type="xs:dateTime" minOccurs="0"/>
+                  <xs:element name="IsCurrent" msprop:FriendlyName="IsCurrent" msprop:DbColumnName="IsCurrent" msprop:design-time-name="bcbfe672-46ee-4fb0-9e76-a1a6ed7d8b13" type="xs:boolean"/>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_DimConstructor" msprop:DbTableName="DimConstructor" msprop:FriendlyName="DimConstructor" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="5da1ae40-70d0-480c-abf3-d80434d270a4">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="ConstructorKey" msprop:FriendlyName="ConstructorKey" msprop:DbColumnName="ConstructorKey" msprop:design-time-name="34bf7e6e-d8ef-428d-b4ee-9a64a045efb9" type="xs:int"/>
+                  <xs:element name="ConstructorID" msprop:FriendlyName="ConstructorID" msprop:DbColumnName="ConstructorID" msprop:design-time-name="9a92d83c-2eb0-48b9-a19e-255afaeaf64e" type="xs:int"/>
+                  <xs:element name="ConstructorName" msprop:FriendlyName="ConstructorName" msprop:DbColumnName="ConstructorName" msprop:design-time-name="ac8ae776-a937-43e4-a81b-17be4ded80d4">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="100"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Nationality" msprop:FriendlyName="Nationality" msprop:DbColumnName="Nationality" msprop:design-time-name="35a09e7c-0e10-4e9e-86fc-33a0ff8a75e4" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="50"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_DimStatus" msprop:DbTableName="DimStatus" msprop:FriendlyName="DimStatus" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="71f55635-92f3-409d-9216-af11f4e1ebd1">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="StatusKey" msprop:FriendlyName="StatusKey" msprop:DbColumnName="StatusKey" msprop:design-time-name="9d5acd12-c5e6-495f-b064-d0aa173bf756" type="xs:int"/>
+                  <xs:element name="StatusID" msprop:FriendlyName="StatusID" msprop:DbColumnName="StatusID" msprop:design-time-name="b866016f-5021-4e5a-b9ab-6b290f630c0f" type="xs:int"/>
+                  <xs:element name="StatusName" msprop:FriendlyName="StatusName" msprop:DbColumnName="StatusName" msprop:design-time-name="b4c69bae-0fa2-4e8b-9b8e-9ac2b8832bd0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="50"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="StatusGroup" msprop:FriendlyName="StatusGroup" msprop:DbColumnName="StatusGroup" msprop:design-time-name="fff2c3b4-fa70-45c0-ac5a-2b5bf76583de">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="30"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_FactRaceResult" msprop:DbTableName="FactRaceResult" msprop:FriendlyName="FactRaceResult" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="91c4c797-a945-4284-b2aa-f17506480b60">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="ResultID" msprop:FriendlyName="ResultID" msprop:DbColumnName="ResultID" msprop:design-time-name="2e87f722-2169-4f90-b766-2e0e18f7a796" type="xs:int"/>
+                  <xs:element name="DateKey" msprop:FriendlyName="DateKey" msprop:DbColumnName="DateKey" msprop:design-time-name="212eb514-656d-4fab-894e-bdc474b6d558" type="xs:int"/>
+                  <xs:element name="RaceKey" msprop:FriendlyName="RaceKey" msprop:DbColumnName="RaceKey" msprop:design-time-name="df86abc5-eb54-49ce-95e4-c6053d9a1e8e" type="xs:int"/>
+                  <xs:element name="CircuitKey" msprop:FriendlyName="CircuitKey" msprop:DbColumnName="CircuitKey" msprop:design-time-name="6844df15-2cc0-43ba-81d2-55433afb2ab5" type="xs:int"/>
+                  <xs:element name="DriverKey" msprop:FriendlyName="DriverKey" msprop:DbColumnName="DriverKey" msprop:design-time-name="effe5a11-038b-40cd-ba1a-07ffb0398704" type="xs:int"/>
+                  <xs:element name="ConstructorKey" msprop:FriendlyName="ConstructorKey" msprop:DbColumnName="ConstructorKey" msprop:design-time-name="bfab6c21-475f-4ede-82a6-5260eae4417d" type="xs:int"/>
+                  <xs:element name="StatusKey" msprop:FriendlyName="StatusKey" msprop:DbColumnName="StatusKey" msprop:design-time-name="7f163e9d-d8c6-40ad-97cd-3bc804b02533" type="xs:int"/>
+                  <xs:element name="GridPosition" msprop:FriendlyName="GridPosition" msprop:DbColumnName="GridPosition" msprop:design-time-name="85ec852e-b0dc-4cca-a05c-447ae7b1c67a" type="xs:int" minOccurs="0"/>
+                  <xs:element name="FinishPosition" msprop:FriendlyName="FinishPosition" msprop:DbColumnName="FinishPosition" msprop:design-time-name="7190d075-56b5-4f9f-bddf-56e0d88dcde7" type="xs:int" minOccurs="0"/>
+                  <xs:element name="Points" msprop:FriendlyName="Points" msprop:DbColumnName="Points" msprop:design-time-name="57c79194-c2f1-40e0-b121-9e0ce3d57acf" type="xs:decimal"/>
+                  <xs:element name="LapsCompleted" msprop:FriendlyName="LapsCompleted" msprop:DbColumnName="LapsCompleted" msprop:design-time-name="8d509caf-b768-4d0a-917c-3658f3c97b95" type="xs:int"/>
+                  <xs:element name="IsWin" msprop:FriendlyName="IsWin" msprop:DbColumnName="IsWin" msprop:design-time-name="202de6e3-8ea8-442d-902e-a9d721681141" type="xs:unsignedByte"/>
+                  <xs:element name="IsPodium" msprop:FriendlyName="IsPodium" msprop:DbColumnName="IsPodium" msprop:design-time-name="d58391d1-7b3e-4dfe-b46b-37328766232c" type="xs:unsignedByte"/>
+                  <xs:element name="IsFinished" msprop:FriendlyName="IsFinished" msprop:DbColumnName="IsFinished" msprop:design-time-name="e279be17-c1cf-4b34-9bd2-e9a740786a02" type="xs:unsignedByte"/>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_FactQualifying" msprop:DbTableName="FactQualifying" msprop:FriendlyName="FactQualifying" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="30541200-5fd1-433d-afa4-eeda9b71c39a">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="QualifyID" msprop:FriendlyName="QualifyID" msprop:DbColumnName="QualifyID" msprop:design-time-name="904e789f-7636-4f91-81e7-2f6835c7aa52" type="xs:int"/>
+                  <xs:element name="DateKey" msprop:FriendlyName="DateKey" msprop:DbColumnName="DateKey" msprop:design-time-name="9553f7e7-15b4-4271-8618-e6862ee7d1c2" type="xs:int"/>
+                  <xs:element name="RaceKey" msprop:FriendlyName="RaceKey" msprop:DbColumnName="RaceKey" msprop:design-time-name="9ddfeced-55bf-49f1-891c-ea48586a7533" type="xs:int"/>
+                  <xs:element name="CircuitKey" msprop:FriendlyName="CircuitKey" msprop:DbColumnName="CircuitKey" msprop:design-time-name="b6629583-9d2a-4211-9681-d0c406a6c9b6" type="xs:int"/>
+                  <xs:element name="DriverKey" msprop:FriendlyName="DriverKey" msprop:DbColumnName="DriverKey" msprop:design-time-name="473c94f8-2d1d-452e-90a4-bbf5fe1ed357" type="xs:int"/>
+                  <xs:element name="ConstructorKey" msprop:FriendlyName="ConstructorKey" msprop:DbColumnName="ConstructorKey" msprop:design-time-name="b8db68d8-689f-44e6-95f9-c21dd0c8b733" type="xs:int"/>
+                  <xs:element name="QualiPosition" msprop:FriendlyName="QualiPosition" msprop:DbColumnName="QualiPosition" msprop:design-time-name="39265fe9-787b-4538-bc03-0a706ce010ac" type="xs:int"/>
+                  <xs:element name="Q1Ms" msprop:FriendlyName="Q1Ms" msprop:DbColumnName="Q1Ms" msprop:design-time-name="30826361-4b4b-4aa0-8961-cb7f8f0e54ab" type="xs:int" minOccurs="0"/>
+                  <xs:element name="Q2Ms" msprop:FriendlyName="Q2Ms" msprop:DbColumnName="Q2Ms" msprop:design-time-name="7f0d65db-653a-4abe-aca0-932e3b8c6fa0" type="xs:int" minOccurs="0"/>
+                  <xs:element name="Q3Ms" msprop:FriendlyName="Q3Ms" msprop:DbColumnName="Q3Ms" msprop:design-time-name="adfb8750-04a9-437d-8dfd-e5bfaa28bfde" type="xs:int" minOccurs="0"/>
+                  <xs:element name="BestLapMs" msprop:FriendlyName="BestLapMs" msprop:DbColumnName="BestLapMs" msprop:design-time-name="a9ea7d9d-e60f-42cd-9b7f-bdefa9d41a74" type="xs:int" minOccurs="0"/>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_FactPitStop" msprop:DbTableName="FactPitStop" msprop:FriendlyName="FactPitStop" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="01e421af-ad9d-4e65-a49b-58fc8142af40">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="DateKey" msprop:FriendlyName="DateKey" msprop:DbColumnName="DateKey" msprop:design-time-name="538dfa21-3e98-483b-87e4-6bd18cf35022" type="xs:int"/>
+                  <xs:element name="RaceKey" msprop:FriendlyName="RaceKey" msprop:DbColumnName="RaceKey" msprop:design-time-name="2aebb8e5-39b8-4704-903e-442eb514d98d" type="xs:int"/>
+                  <xs:element name="CircuitKey" msprop:FriendlyName="CircuitKey" msprop:DbColumnName="CircuitKey" msprop:design-time-name="3f54d036-f4a6-4a4f-a255-a86226bba62d" type="xs:int"/>
+                  <xs:element name="DriverKey" msprop:FriendlyName="DriverKey" msprop:DbColumnName="DriverKey" msprop:design-time-name="e5543922-1895-4d38-8954-2eac9d4ac629" type="xs:int"/>
+                  <xs:element name="ConstructorKey" msprop:FriendlyName="ConstructorKey" msprop:DbColumnName="ConstructorKey" msprop:design-time-name="1726d653-d682-43ec-988f-60d8f0b62522" type="xs:int"/>
+                  <xs:element name="StopNumber" msprop:FriendlyName="StopNumber" msprop:DbColumnName="StopNumber" msprop:design-time-name="a1837764-7cb7-47ec-b220-1c6517d4599f" type="xs:int"/>
+                  <xs:element name="LapNumber" msprop:FriendlyName="LapNumber" msprop:DbColumnName="LapNumber" msprop:design-time-name="f8f2aa8f-528c-4a7d-8050-6e261d623e8b" type="xs:int"/>
+                  <xs:element name="DurationMs" msprop:FriendlyName="DurationMs" msprop:DbColumnName="DurationMs" msprop:design-time-name="fc274dc2-f225-4605-8e74-b91e8d94a12d" type="xs:int" minOccurs="0"/>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_FactDriverStanding" msprop:DbTableName="FactDriverStanding" msprop:FriendlyName="FactDriverStanding" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="20754a51-d3a7-4e23-94a7-b9f4605a9f18">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="DateKey" msprop:FriendlyName="DateKey" msprop:DbColumnName="DateKey" msprop:design-time-name="e99e9075-14a9-4762-b053-b47ff204ab5e" type="xs:int"/>
+                  <xs:element name="RaceKey" msprop:FriendlyName="RaceKey" msprop:DbColumnName="RaceKey" msprop:design-time-name="f1acd642-d837-4148-916b-b8823b808eae" type="xs:int"/>
+                  <xs:element name="DriverKey" msprop:FriendlyName="DriverKey" msprop:DbColumnName="DriverKey" msprop:design-time-name="7352fc29-de29-4a4e-9582-8181600dde15" type="xs:int"/>
+                  <xs:element name="StandingPosition" msprop:FriendlyName="StandingPosition" msprop:DbColumnName="StandingPosition" msprop:design-time-name="0cfb7d35-7b39-4977-8950-33c5c2bb5f60" type="xs:int"/>
+                  <xs:element name="TotalPoints" msprop:FriendlyName="TotalPoints" msprop:DbColumnName="TotalPoints" msprop:design-time-name="4dc17916-7f9a-4b04-b8bb-6b0bbcf35498" type="xs:decimal"/>
+                  <xs:element name="TotalWins" msprop:FriendlyName="TotalWins" msprop:DbColumnName="TotalWins" msprop:design-time-name="7e0de6af-41f5-4e66-ae08-ff84e7af851e" type="xs:int"/>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_DimSeason" msprop:DbTableName="DimSeason" msprop:FriendlyName="DimSeason" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="995a0bff-e3d6-4fd4-b361-6263324d86ef">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="SeasonKey" msprop:FriendlyName="SeasonKey" msprop:DbColumnName="SeasonKey" msprop:design-time-name="21119cbe-3187-490b-980d-da748d075955" type="xs:int"/>
+                  <xs:element name="Decade" msprop:FriendlyName="Decade" msprop:DbColumnName="Decade" msprop:design-time-name="461c4b37-22b7-4b00-89e8-5d7f7e5ea82a">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="10"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="RaceCount" msprop:FriendlyName="RaceCount" msprop:DbColumnName="RaceCount" msprop:design-time-name="a27657b6-30f8-4d50-962e-c81929222c98" type="xs:unsignedByte"/>
+                  </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_FactRaceWeekend" msprop:DbTableName="FactRaceWeekend" msprop:FriendlyName="FactRaceWeekend" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="b7f2ab22-3a6e-4ec7-b62c-96dbc3cde09c">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="WeekendKey" msprop:FriendlyName="WeekendKey" msprop:DbColumnName="WeekendKey" msprop:design-time-name="910707ee-444d-4af3-b66f-798449ac7350" type="xs:int"/>
+                  <xs:element name="RaceKey" msprop:FriendlyName="RaceKey" msprop:DbColumnName="RaceKey" msprop:design-time-name="ee9c37d2-f272-4a1e-bb0e-11d15d7aae80" type="xs:int"/>
+                  <xs:element name="CircuitKey" msprop:FriendlyName="CircuitKey" msprop:DbColumnName="CircuitKey" msprop:design-time-name="90ee50c7-c676-4582-913a-a18bd9dc4774" type="xs:int"/>
+                  <xs:element name="DriverKey" msprop:FriendlyName="DriverKey" msprop:DbColumnName="DriverKey" msprop:design-time-name="b186dda2-824b-44be-adb9-66b75c156170" type="xs:int"/>
+                  <xs:element name="ConstructorKey" msprop:FriendlyName="ConstructorKey" msprop:DbColumnName="ConstructorKey" msprop:design-time-name="64643914-85c0-40e0-b2be-b3391e53e2fd" type="xs:int"/>
+                  <xs:element name="StatusKey" msprop:FriendlyName="StatusKey" msprop:DbColumnName="StatusKey" msprop:design-time-name="afe0abdc-943f-42f7-af92-11999d91cbe7" type="xs:int"/>
+                  <xs:element name="QualiDateKey" msprop:FriendlyName="QualiDateKey" msprop:DbColumnName="QualiDateKey" msprop:design-time-name="30adb436-0fe3-4b6d-8a82-c6408d023c3a" type="xs:int"/>
+                  <xs:element name="SprintDateKey" msprop:FriendlyName="SprintDateKey" msprop:DbColumnName="SprintDateKey" msprop:design-time-name="d43d7aeb-c338-411d-bb44-bc34ac751df2" type="xs:int"/>
+                  <xs:element name="RaceDateKey" msprop:FriendlyName="RaceDateKey" msprop:DbColumnName="RaceDateKey" msprop:design-time-name="f2e36815-7bf5-474d-832d-09d949bc6fbd" type="xs:int"/>
+                  <xs:element name="QualiPosition" msprop:FriendlyName="QualiPosition" msprop:DbColumnName="QualiPosition" msprop:design-time-name="feb9efc7-638d-4b13-9d31-2028d3bdb9d8" type="xs:int" minOccurs="0"/>
+                  <xs:element name="SprintPoints" msprop:FriendlyName="SprintPoints" msprop:DbColumnName="SprintPoints" msprop:design-time-name="c99fe9d4-9b43-46ec-a529-af495b7443eb" type="xs:decimal" minOccurs="0"/>
+                  <xs:element name="RacePoints" msprop:FriendlyName="RacePoints" msprop:DbColumnName="RacePoints" msprop:design-time-name="fb80378f-c790-4534-99ea-7246281bf5ae" type="xs:decimal" minOccurs="0"/>
+                  <xs:element name="WeekendPoints" msprop:FriendlyName="WeekendPoints" msprop:DbColumnName="WeekendPoints" msprop:design-time-name="44ba704f-8ddb-4080-9c9a-99bce71983a8" type="xs:decimal"/>
+                  <xs:element name="PitStopCount" msprop:FriendlyName="PitStopCount" msprop:DbColumnName="PitStopCount" msprop:design-time-name="4707e987-2de5-43e4-9e59-805c8dc55e22" type="xs:int" minOccurs="0"/>
+                  <xs:element name="LapCount" msprop:FriendlyName="LapCount" msprop:DbColumnName="LapCount" msprop:design-time-name="33218e83-2cd0-4bbb-91db-665b18edb559" type="xs:int" minOccurs="0"/>
+                  <xs:element name="BestLapMs" msprop:FriendlyName="BestLapMs" msprop:DbColumnName="BestLapMs" msprop:design-time-name="e0d63e43-71fc-4351-8cb1-ab1d929aeefe" type="xs:int" minOccurs="0"/>
+                  <xs:element name="TotalLapMs" msprop:FriendlyName="TotalLapMs" msprop:DbColumnName="TotalLapMs" msprop:design-time-name="4f3ccc82-56a4-4b42-98f3-920eadd70387" type="xs:int" minOccurs="0"/>
+                  <xs:element name="PositionsGained" msprop:FriendlyName="PositionsGained" msprop:DbColumnName="PositionsGained" msprop:design-time-name="09dce4ab-3e32-4e35-ad9a-e24b20f7976a" type="xs:int" minOccurs="0"/>
+                  <xs:element name="MilestoneLevel" msprop:FriendlyName="MilestoneLevel" msprop:DbColumnName="MilestoneLevel" msprop:design-time-name="029174de-3615-4a4b-9c89-5cfd91f9072d" type="xs:unsignedByte"/>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_FactDriverSeason" msprop:DbTableName="FactDriverSeason" msprop:FriendlyName="FactDriverSeason" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="c8573d55-46b6-450b-b66f-314caf1d7f0c">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="SeasonKey" msprop:FriendlyName="SeasonKey" msprop:DbColumnName="SeasonKey" msprop:design-time-name="209e1ac6-cf8e-4259-9c10-352caa8ca495" type="xs:int"/>
+                  <xs:element name="DriverKey" msprop:FriendlyName="DriverKey" msprop:DbColumnName="DriverKey" msprop:design-time-name="3eb1e5b2-8483-4ba9-80f5-e9ee2f1722b0" type="xs:int"/>
+                  <xs:element name="Entries" msprop:FriendlyName="Entries" msprop:DbColumnName="Entries" msprop:design-time-name="d1e4cb0e-a6a7-4455-a5e4-19410585b006" type="xs:int"/>
+                  <xs:element name="Starts" msprop:FriendlyName="Starts" msprop:DbColumnName="Starts" msprop:design-time-name="ea0891e8-2cd2-4e63-a581-18c04782e3fe" type="xs:int"/>
+                  <xs:element name="Wins" msprop:FriendlyName="Wins" msprop:DbColumnName="Wins" msprop:design-time-name="427d0ef5-3a42-4065-9cd0-c5bc833929a1" type="xs:int"/>
+                  <xs:element name="Podiums" msprop:FriendlyName="Podiums" msprop:DbColumnName="Podiums" msprop:design-time-name="66b00bcd-0a8e-48d2-9ba4-8b4db418aedf" type="xs:int"/>
+                  <xs:element name="Poles" msprop:FriendlyName="Poles" msprop:DbColumnName="Poles" msprop:design-time-name="a4b983a4-d40b-434f-9ba5-d15a67d99dc2" type="xs:int"/>
+                  <xs:element name="DNFs" msprop:FriendlyName="DNFs" msprop:DbColumnName="DNFs" msprop:design-time-name="49d33311-a542-46f7-ae71-1bdedf28fd42" type="xs:int"/>
+                  <xs:element name="GPPoints" msprop:FriendlyName="GPPoints" msprop:DbColumnName="GPPoints" msprop:design-time-name="a12d97de-7219-4d5e-a2ff-93340690119d" type="xs:decimal"/>
+                  <xs:element name="SprintPoints" msprop:FriendlyName="SprintPoints" msprop:DbColumnName="SprintPoints" msprop:design-time-name="43200900-1b53-4d73-9ccb-b5b245bb94c3" type="xs:decimal"/>
+                  <xs:element name="TotalPoints" msprop:FriendlyName="TotalPoints" msprop:DbColumnName="TotalPoints" msprop:design-time-name="0e8c7438-6040-4037-8624-33379521bb2d" type="xs:decimal"/>
+                  <xs:element name="OfficialPoints" msprop:FriendlyName="OfficialPoints" msprop:DbColumnName="OfficialPoints" msprop:design-time-name="71d84ab6-f831-4183-a0c8-a5db05fcd6e3" type="xs:decimal" minOccurs="0"/>
+                  <xs:element name="OfficialPosition" msprop:FriendlyName="OfficialPosition" msprop:DbColumnName="OfficialPosition" msprop:design-time-name="b1010efa-c792-48d3-b618-b5a01da517cd" type="xs:int" minOccurs="0"/>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+          </xs:choice>
+        </xs:complexType>
+        <xs:unique name="dbo_DimDate_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_DimDate"/>
+          <xs:field xpath="DateKey"/>
+        </xs:unique>
+        <xs:unique name="dbo_DimRace_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_DimRace"/>
+          <xs:field xpath="RaceKey"/>
+        </xs:unique>
+        <xs:unique name="dbo_DimCircuit_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_DimCircuit"/>
+          <xs:field xpath="CircuitKey"/>
+        </xs:unique>
+        <xs:unique name="dbo_DimDriver_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_DimDriver"/>
+          <xs:field xpath="DriverKey"/>
+        </xs:unique>
+        <xs:unique name="dbo_DimConstructor_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_DimConstructor"/>
+          <xs:field xpath="ConstructorKey"/>
+        </xs:unique>
+        <xs:unique name="dbo_DimStatus_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_DimStatus"/>
+          <xs:field xpath="StatusKey"/>
+        </xs:unique>
+        <xs:unique name="dbo_FactRaceResult_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_FactRaceResult"/>
+          <xs:field xpath="ResultID"/>
+        </xs:unique>
+        <xs:unique name="dbo_FactQualifying_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_FactQualifying"/>
+          <xs:field xpath="QualifyID"/>
+        </xs:unique>
+        <xs:unique name="dbo_FactPitStop_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_FactPitStop"/>
+          <xs:field xpath="RaceKey"/>
+          <xs:field xpath="DriverKey"/>
+          <xs:field xpath="StopNumber"/>
+        </xs:unique>
+        <xs:unique name="dbo_FactDriverStanding_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_FactDriverStanding"/>
+          <xs:field xpath="RaceKey"/>
+          <xs:field xpath="DriverKey"/>
+        </xs:unique>
+        <xs:unique name="dbo_DimSeason_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_DimSeason"/>
+          <xs:field xpath="SeasonKey"/>
+        </xs:unique>
+        <xs:unique name="dbo_FactRaceWeekend_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_FactRaceWeekend"/>
+          <xs:field xpath="WeekendKey"/>
+        </xs:unique>
+        <xs:unique name="dbo_FactDriverSeason_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_FactDriverSeason"/>
+          <xs:field xpath="SeasonKey"/>
+          <xs:field xpath="DriverKey"/>
+        </xs:unique>
+        <xs:keyref name="FK_FactRaceResult_DimDate" refer="dbo_DimDate_Constraint1">
+          <xs:selector xpath=".//dbo_FactRaceResult"/>
+          <xs:field xpath="DateKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactRaceResult_DimRace" refer="dbo_DimRace_Constraint1">
+          <xs:selector xpath=".//dbo_FactRaceResult"/>
+          <xs:field xpath="RaceKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactRaceResult_DimCircuit" refer="dbo_DimCircuit_Constraint1">
+          <xs:selector xpath=".//dbo_FactRaceResult"/>
+          <xs:field xpath="CircuitKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactRaceResult_DimDriver" refer="dbo_DimDriver_Constraint1">
+          <xs:selector xpath=".//dbo_FactRaceResult"/>
+          <xs:field xpath="DriverKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactRaceResult_DimConstructor" refer="dbo_DimConstructor_Constraint1">
+          <xs:selector xpath=".//dbo_FactRaceResult"/>
+          <xs:field xpath="ConstructorKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactRaceResult_DimStatus" refer="dbo_DimStatus_Constraint1">
+          <xs:selector xpath=".//dbo_FactRaceResult"/>
+          <xs:field xpath="StatusKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactQualifying_DimDate" refer="dbo_DimDate_Constraint1">
+          <xs:selector xpath=".//dbo_FactQualifying"/>
+          <xs:field xpath="DateKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactQualifying_DimRace" refer="dbo_DimRace_Constraint1">
+          <xs:selector xpath=".//dbo_FactQualifying"/>
+          <xs:field xpath="RaceKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactQualifying_DimCircuit" refer="dbo_DimCircuit_Constraint1">
+          <xs:selector xpath=".//dbo_FactQualifying"/>
+          <xs:field xpath="CircuitKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactQualifying_DimDriver" refer="dbo_DimDriver_Constraint1">
+          <xs:selector xpath=".//dbo_FactQualifying"/>
+          <xs:field xpath="DriverKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactQualifying_DimConstructor" refer="dbo_DimConstructor_Constraint1">
+          <xs:selector xpath=".//dbo_FactQualifying"/>
+          <xs:field xpath="ConstructorKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactPitStop_DimDate" refer="dbo_DimDate_Constraint1">
+          <xs:selector xpath=".//dbo_FactPitStop"/>
+          <xs:field xpath="DateKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactPitStop_DimRace" refer="dbo_DimRace_Constraint1">
+          <xs:selector xpath=".//dbo_FactPitStop"/>
+          <xs:field xpath="RaceKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactPitStop_DimCircuit" refer="dbo_DimCircuit_Constraint1">
+          <xs:selector xpath=".//dbo_FactPitStop"/>
+          <xs:field xpath="CircuitKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactPitStop_DimDriver" refer="dbo_DimDriver_Constraint1">
+          <xs:selector xpath=".//dbo_FactPitStop"/>
+          <xs:field xpath="DriverKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactPitStop_DimConstructor" refer="dbo_DimConstructor_Constraint1">
+          <xs:selector xpath=".//dbo_FactPitStop"/>
+          <xs:field xpath="ConstructorKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactDriverStanding_DimDate" refer="dbo_DimDate_Constraint1">
+          <xs:selector xpath=".//dbo_FactDriverStanding"/>
+          <xs:field xpath="DateKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactDriverStanding_DimRace" refer="dbo_DimRace_Constraint1">
+          <xs:selector xpath=".//dbo_FactDriverStanding"/>
+          <xs:field xpath="RaceKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactDriverStanding_DimDriver" refer="dbo_DimDriver_Constraint1">
+          <xs:selector xpath=".//dbo_FactDriverStanding"/>
+          <xs:field xpath="DriverKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactRaceWeekend_DimDate" refer="dbo_DimDate_Constraint1">
+          <xs:selector xpath=".//dbo_FactRaceWeekend"/>
+          <xs:field xpath="RaceDateKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactRaceWeekend_QualiDateKey" refer="dbo_DimDate_Constraint1">
+          <xs:selector xpath=".//dbo_FactRaceWeekend"/>
+          <xs:field xpath="QualiDateKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactRaceWeekend_SprintDateKey" refer="dbo_DimDate_Constraint1">
+          <xs:selector xpath=".//dbo_FactRaceWeekend"/>
+          <xs:field xpath="SprintDateKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactRaceWeekend_DimRace" refer="dbo_DimRace_Constraint1">
+          <xs:selector xpath=".//dbo_FactRaceWeekend"/>
+          <xs:field xpath="RaceKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactRaceWeekend_DimCircuit" refer="dbo_DimCircuit_Constraint1">
+          <xs:selector xpath=".//dbo_FactRaceWeekend"/>
+          <xs:field xpath="CircuitKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactRaceWeekend_DimDriver" refer="dbo_DimDriver_Constraint1">
+          <xs:selector xpath=".//dbo_FactRaceWeekend"/>
+          <xs:field xpath="DriverKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactRaceWeekend_DimConstructor" refer="dbo_DimConstructor_Constraint1">
+          <xs:selector xpath=".//dbo_FactRaceWeekend"/>
+          <xs:field xpath="ConstructorKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactRaceWeekend_DimStatus" refer="dbo_DimStatus_Constraint1">
+          <xs:selector xpath=".//dbo_FactRaceWeekend"/>
+          <xs:field xpath="StatusKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactDriverSeason_DimSeason" refer="dbo_DimSeason_Constraint1">
+          <xs:selector xpath=".//dbo_FactDriverSeason"/>
+          <xs:field xpath="SeasonKey"/>
+        </xs:keyref>
+        <xs:keyref name="FK_FactDriverSeason_DimDriver" refer="dbo_DimDriver_Constraint1">
+          <xs:selector xpath=".//dbo_FactDriverSeason"/>
+          <xs:field xpath="DriverKey"/>
+        </xs:keyref>
+      </xs:element>
+    </xs:schema>
+    <F1_x0020_DWH xmlns=""/>
+  </Schema>
+</DataSourceView>

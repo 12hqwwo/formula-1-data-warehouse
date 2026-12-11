@@ -1,0 +1,13 @@
+# Visual Studio / SSDT
+.vs/
+bin/
+obj/
+*.suo
+*.user
+*.ispac
+
+# Logs and OS files
+*.log
+Thumbs.db
+desktop.ini
+~$*

@@ -1,0 +1,125 @@
+﻿<Cube xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="1691c263-2f65-417b-b7f2-193ac9c93b4c" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+  <ID>F1 DWH</ID>
+  <MeasureGroups>
+    <MeasureGroup>
+      <ID>Ket Qua Dua</ID>
+      <Partitions>
+        <Partition dwd:design-time-name="ec089af6-a2b4-42aa-83d8-42223f20ebe7">
+          <ID>Ket Qua Dua</ID>
+          <Name>Ket Qua Dua</Name>
+          <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+          <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+          <State>Unprocessed</State>
+          <Source xsi:type="DsvTableBinding">
+            <DataSourceViewID>F1 DWH</DataSourceViewID>
+            <TableID>dbo_FactRaceResult</TableID>
+          </Source>
+          <StorageMode>Molap</StorageMode>
+          <CurrentStorageMode>Molap</CurrentStorageMode>
+          <ProcessingMode>Regular</ProcessingMode>
+        </Partition>
+      </Partitions>
+    </MeasureGroup>
+    <MeasureGroup>
+      <ID>Phan Hang</ID>
+      <Partitions>
+        <Partition dwd:design-time-name="79a35b84-0dce-458a-914f-f3e4f83c2495">
+          <ID>Phan Hang</ID>
+          <Name>Phan Hang</Name>
+          <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+          <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+          <State>Unprocessed</State>
+          <Source xsi:type="DsvTableBinding">
+            <DataSourceViewID>F1 DWH</DataSourceViewID>
+            <TableID>dbo_FactQualifying</TableID>
+          </Source>
+          <StorageMode>Molap</StorageMode>
+          <CurrentStorageMode>Molap</CurrentStorageMode>
+          <ProcessingMode>Regular</ProcessingMode>
+        </Partition>
+      </Partitions>
+    </MeasureGroup>
+    <MeasureGroup>
+      <ID>Vao Pit</ID>
+      <Partitions>
+        <Partition dwd:design-time-name="5ba4377a-8747-4c68-8b1c-37325f81e677">
+          <ID>Vao Pit</ID>
+          <Name>Vao Pit</Name>
+          <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+          <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+          <State>Unprocessed</State>
+          <Source xsi:type="DsvTableBinding">
+            <DataSourceViewID>F1 DWH</DataSourceViewID>
+            <TableID>dbo_FactPitStop</TableID>
+          </Source>
+          <StorageMode>Molap</StorageMode>
+          <CurrentStorageMode>Molap</CurrentStorageMode>
+          <ProcessingMode>Regular</ProcessingMode>
+        </Partition>
+      </Partitions>
+    </MeasureGroup>
+    <MeasureGroup>
+      <ID>Bang Xep Hang</ID>
+      <Partitions>
+        <Partition dwd:design-time-name="144ed936-db1d-4ed7-b09c-d8f183c65ad2">
+          <ID>Bang Xep Hang</ID>
+          <Name>Bang Xep Hang</Name>
+          <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+          <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+          <State>Unprocessed</State>
+          <Source xsi:type="DsvTableBinding">
+            <DataSourceViewID>F1 DWH</DataSourceViewID>
+            <TableID>dbo_FactDriverStanding</TableID>
+          </Source>
+          <StorageMode>Molap</StorageMode>
+          <CurrentStorageMode>Molap</CurrentStorageMode>
+          <ProcessingMode>Regular</ProcessingMode>
+        </Partition>
+      </Partitions>
+    </MeasureGroup>
+    <MeasureGroup>
+      <ID>Cuoi Tuan Dua</ID>
+      <Partitions>
+        <Partition dwd:design-time-name="14bb177d-147c-4b46-bc72-b2d4444dca07">
+          <ID>Cuoi Tuan Dua</ID>
+          <Name>Cuoi Tuan Dua</Name>
+          <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+          <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+          <State>Unprocessed</State>
+          <Source xsi:type="DsvTableBinding">
+            <DataSourceViewID>F1 DWH</DataSourceViewID>
+            <TableID>dbo_FactRaceWeekend</TableID>
+          </Source>
+          <StorageMode>Molap</StorageMode>
+          <CurrentStorageMode>Molap</CurrentStorageMode>
+          <ProcessingMode>Regular</ProcessingMode>
+        </Partition>
+      </Partitions>
+    </MeasureGroup>
+    <MeasureGroup>
+      <ID>Tay Dua Theo Mua</ID>
+      <Partitions>
+        <Partition dwd:design-time-name="82b44436-072b-435b-a053-ced81bcca3cb">
+          <ID>Tay Dua Theo Mua</ID>
+          <Name>Tay Dua Theo Mua</Name>
+          <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+          <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+          <State>Unprocessed</State>
+          <Source xsi:type="DsvTableBinding">
+            <DataSourceViewID>F1 DWH</DataSourceViewID>
+            <TableID>dbo_FactDriverSeason</TableID>
+          </Source>
+          <StorageMode>Molap</StorageMode>
+          <CurrentStorageMode>Molap</CurrentStorageMode>
+          <ProcessingMode>Regular</ProcessingMode>
+        </Partition>
+      </Partitions>
+    </MeasureGroup>
+  </MeasureGroups>
+</Cube>

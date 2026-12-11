@@ -1,0 +1,68 @@
+﻿/* =====================================================================
+   PHÂN TÍCH – TRUY VẤN MDX TRÊN KHỐI DỮ LIỆU F1 DWH (SSAS)
+   Mở SSMS → Connect → Analysis Services → tên máy chủ của bạn (ví dụ: .)
+   → chọn cơ sở dữ liệu F1_OLAP → New Query (MDX) → bôi đen từng truy vấn → F5
+   ===================================================================== */
+
+-- M1. CUỘN LÊN: 10 tay đua nhiều chiến thắng nhất mọi thời đại
+SELECT {[Measures].[So Lan Thang], [Measures].[So Lan Len Buc], [Measures].[Diem], [Measures].[Ti Le Thang]} ON COLUMNS,
+       HEAD(ORDER([Dim Driver].[Tay Dua].[Tay Dua].MEMBERS,
+                  [Measures].[So Lan Thang] + [Measures].[Ti Le Thang], BDESC), 10) ON ROWS
+       -- sắp theo số lần thắng; hoà (Jim Clark và Niki Lauda cùng 25) thì ưu tiên tỉ lệ thắng (luôn < 1)
+FROM [F1 DWH];
+
+-- M2. KHOAN XUỐNG: tỉ lệ hoàn thành theo thập kỷ, rồi khoan xuống từng năm của thập niên 1980
+SELECT {[Measures].[So Luot Dua], [Measures].[So Lan Hoan Thanh], [Measures].[Ti Le Hoan Thanh]} ON COLUMNS,
+       NON EMPTY [Dim Date].[Thoi gian].[Decade].MEMBERS ON ROWS
+FROM [F1 DWH];
+
+SELECT {[Measures].[So Luot Dua], [Measures].[Ti Le Hoan Thanh]} ON COLUMNS,
+       [Dim Date].[Thoi gian].[Decade].&[1980s].CHILDREN ON ROWS
+FROM [F1 DWH];
+
+-- M3. CẮT LÁT: điểm và số lần thắng của các đội trong mùa giải 2024
+SELECT {[Measures].[Diem], [Measures].[So Lan Thang]} ON COLUMNS,
+       TOPCOUNT([Dim Constructor].[Constructor Key].[Constructor Key].MEMBERS, 5, [Measures].[Diem]) ON ROWS
+FROM [F1 DWH]
+WHERE ([Dim Race].[Season].&[2024]);
+
+-- M4. CẮT KHỐI: mùa 2024, chỉ những lượt đua "Không hoàn thành", theo trạng thái cụ thể
+SELECT {[Measures].[So Luot Dua]} ON COLUMNS,
+       NON EMPTY ORDER([Dim Status].[Status Key].[Status Key].MEMBERS, [Measures].[So Luot Dua], BDESC) ON ROWS
+FROM [F1 DWH]
+WHERE ([Dim Race].[Season].&[2024], [Dim Status].[Status Group].&[Không hoàn thành]);
+
+-- M5. XOAY: số chiến thắng của 5 đội lớn (hàng) theo thập kỷ (cột)
+--     Chọn đội theo KHOÁ (không theo tên, vì tên đội có thể đổi – SCD1 'Red Bull' -> 'Red Bull Racing').
+--     Khoá thay thế tra từ SQL: SELECT ConstructorID, ConstructorKey FROM DimConstructor WHERE ConstructorID IN (6,1,131,9,3)
+--     -> Ferrari 6, McLaren 1, Mercedes 130, Red Bull 9, Williams 3
+SELECT NON EMPTY [Dim Date].[Decade].[Decade].MEMBERS ON COLUMNS,
+       {[Dim Constructor].[Constructor Key].&[6], [Dim Constructor].[Constructor Key].&[1],
+        [Dim Constructor].[Constructor Key].&[130], [Dim Constructor].[Constructor Key].&[9],
+        [Dim Constructor].[Constructor Key].&[3]} ON ROWS
+FROM [F1 DWH]
+WHERE ([Measures].[So Lan Thang]);
+
+-- M6. Dùng nhiều nhóm độ đo cùng lúc (nhờ chiều dùng chung): mỗi mùa từ 2011
+--     số lần vào pit, thời gian pit trung bình và vòng đua nhanh nhất
+SELECT {[Measures].[So Lan Vao Pit], [Measures].[Thoi Gian Pit TB Giay], [Measures].[Vong Nhanh Nhat Ms]} ON COLUMNS,
+       NON EMPTY [Dim Race].[Season].&[2011] : [Dim Race].[Season].&[2024] ON ROWS
+FROM [F1 DWH];
+
+-- M7. (Nhóm độ đo Cuoi Tuan Dua – FactRaceWeekend) Điểm Sprint và đua chính của 5 đội nhiều điểm nhất mùa 2024
+SELECT {[Measures].[Diem Dua Chinh], [Measures].[Diem Sprint], [Measures].[Diem Cuoi Tuan], [Measures].[Ti Le Diem Sprint]} ON COLUMNS,
+       TOPCOUNT([Dim Constructor].[Constructor Key].[Constructor Key].MEMBERS, 5, [Measures].[Diem Cuoi Tuan]) ON ROWS
+FROM [F1 DWH]
+WHERE ([Dim Race].[Season].&[2024]);
+
+-- M8. (Nhóm độ đo Tay Dua Theo Mua – FactDriverSeason) Alain Prost qua các mùa: điểm tự cộng và điểm chính thức
+--     (mùa 1988: 105 điểm tự cộng nhưng chỉ 87 điểm được tính theo luật bỏ điểm → về nhì sau Senna)
+SELECT {[Measures].[Tong Diem Mua], [Measures].[Diem Chinh Thuc], [Measures].[So Lan Thang Mua], [Measures].[Hang Chung Cuoc Tot Nhat]} ON COLUMNS,
+       NON EMPTY [Dim Season].[Season Key].[Season Key].MEMBERS ON ROWS
+FROM [F1 DWH]
+WHERE ([Dim Driver].[Tay Dua].&[117]);
+
+-- M9. Chiều đóng nhiều vai (role-playing): cùng Dim Date nhưng xem theo NGÀY SPRINT (năm 1900 = thành viên -1: cuối tuần không có Sprint)
+SELECT {[Measures].[Diem Sprint], [Measures].[Diem Cuoi Tuan], [Measures].[So Cuoi Tuan Dua]} ON COLUMNS,
+       NON EMPTY [Ngay Sprint].[Year].[Year].MEMBERS ON ROWS
+FROM [F1 DWH];

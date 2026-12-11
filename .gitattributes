@@ -1,0 +1,4 @@
+# Keep line endings byte-for-byte. BULK INSERT splits CSV rows on LF (0x0a),
+# so a CRLF checkout would corrupt the last column. SSDT files are also left as is.
+* -text
+*.xlsm binary
