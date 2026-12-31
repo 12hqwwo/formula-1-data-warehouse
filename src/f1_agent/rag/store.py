@@ -23,7 +23,6 @@ class Embedder:
         return [vector.tolist() for vector in self.model.embed(texts)]
 
     def embed_query(self, text: str) -> list[float]:
-        # query_embed adds the instruction this model expects in front of a question.
         return next(iter(self.model.query_embed(text))).tolist()
 
 

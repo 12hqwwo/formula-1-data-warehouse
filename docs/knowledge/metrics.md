@@ -8,11 +8,11 @@ A win is a row in `fact_race_result` with `position = 1`. Three early races have
 
 ## Podium
 
-A podium is a finish in first, second or third place: `position <= 3` in `fact_race_result`. It counts as one podium per driver per race. For a team, two cars on the podium of one race are two podium finishes. Sprint results are not podiums.
+A podium is a finish in first, second or third place: `position <= 3` in `fact_race_result`. In a few early races cars were shared, so one driver can have two rows in one race and one finishing place can have two drivers. Never use `count(*)`. Count a driver's podiums with `count(DISTINCT race_id)`. For a team, two cars on the podium of one race are two podium finishes: count `count(DISTINCT (race_id, position))`. Sprint results are not podiums.
 
 ## Pole position
 
-Pole position means starting first on the grid: `grid = 1` in `fact_race_result`. This works for all seasons from 1950. The fastest qualifier (`position = 1` in `fact_qualifying`) is usually the same driver, but grid penalties can make them different, and qualifying data starts in 1994.
+Pole position means starting first on the grid: `grid = 1` in `fact_race_result`. This works for all seasons from 1950. Shared cars can give one driver two rows with `grid = 1` in one race, so count driver poles and team poles with `count(DISTINCT race_id)`, not `count(*)`. The fastest qualifier (`position = 1` in `fact_qualifying`) is usually the same driver, but grid penalties can make them different, and qualifying data starts in 1994.
 
 ## DNF (did not finish)
 
