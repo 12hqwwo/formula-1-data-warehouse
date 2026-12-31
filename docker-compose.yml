@@ -16,5 +16,30 @@ services:
       timeout: 5s
       retries: 10
 
+  init:
+    # Runs once: schema, CSV load and document index. Then it exits.
+    build: .
+    command: ["python", "-m", "f1_agent.bootstrap"]
+    environment:
+      ADMIN_DSN: postgresql://postgres:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/f1
+      READER_PASSWORD: ${READER_PASSWORD:?set READER_PASSWORD in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: .
+    environment:
+      READER_DSN: postgresql://f1_reader:${READER_PASSWORD:?set READER_PASSWORD in .env}@db:5432/f1
+      # Not required here, so that db and init run without a key. The api stops at start.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+    ports:
+      # Localhost only: the API has no login.
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
 volumes:
   pgdata:

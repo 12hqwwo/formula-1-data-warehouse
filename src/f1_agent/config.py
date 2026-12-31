@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     # Empty by default: the api container never receives ADMIN_DSN.
     admin_dsn: str = ""
     reader_dsn: str = ""
+    # Used only by bootstrap, which gives this password to the f1_reader role.
+    reader_password: SecretStr | None = None
 
 
 def get_settings() -> Settings:

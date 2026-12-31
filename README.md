@@ -1,0 +1,132 @@
+# F1 Data Agent
+
+Ask a question in English about Formula 1, seasons 1950 to 2024. A LangChain agent
+queries a PostgreSQL warehouse or searches a few notes, then answers and shows the
+SQL it ran or the documents it found.
+
+**Status:** nothing has been measured yet. There are no accuracy, latency or cost
+figures. The Docker setup below has not been run, and the agent has not been tried
+with a real Gemini key.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    CSV["11 CSV files"] --> ETL["ETL (Python)"]
+    MD["docs/knowledge/*.md"] --> IDX["indexing (embeddings)"]
+    ETL --> DB[("PostgreSQL + pgvector")]
+    IDX --> DB
+    U["question page"] --> API["FastAPI"]
+    API --> AG["agent (LangChain)"]
+    AG <--> LLM["Gemini"]
+    AG -->|run_sql, read only| DB
+    AG -->|search_docs| DB
+```
+
+Docker Compose has three services:
+
+- `db`: PostgreSQL 17 with pgvector.
+- `init`: runs once. It creates the schema, loads the CSV files, indexes the notes
+  and exits.
+- `api`: starts after `init` succeeds. It serves the page and `POST /ask`.
+
+## How to run
+
+You need Docker Desktop and a Gemini API key. Create the key in
+[Google AI Studio](https://aistudio.google.com/apikey) and **do not enable billing**.
+
+In PowerShell, from the project folder:
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+In `.env`, set `GEMINI_API_KEY`, `POSTGRES_PASSWORD` and `READER_PASSWORD`. Use only
+letters and digits in the two passwords, because they are put into connection URLs.
+The `ADMIN_DSN` and `READER_DSN` lines are for running outside Docker; Compose builds
+its own. Never commit `.env`.
+
+```powershell
+docker compose up -d --build
+docker compose logs init
+curl.exe http://127.0.0.1:8000/health
+```
+
+If `curl.exe` cannot connect yet, wait a few seconds and run it again. Then open
+<http://127.0.0.1:8000/>. The first build needs network access to download
+the Python packages and the embedding model.
+
+- Load the data and the notes again: `docker compose run --rm --build init`
+- Stop: `docker compose down`
+- `POSTGRES_PASSWORD` is applied only when the database volume is first created. To
+  start over, `docker compose down -v` deletes the database; `init` rebuilds it.
+- If the model is not available to your key, change `GEMINI_MODEL` in `.env` and run
+  `docker compose up -d`.
+
+### Tests
+
+The tests need Python 3.12 and no API key.
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.venv\Scripts\python.exe -m pytest
+```
+
+Integration tests are skipped when no database is reachable. To run them, start one
+with `docker compose up -d db` first. They drop and recreate the database `f1_test`
+and set the password of the role `f1_reader` to `READER_PASSWORD`.
+
+## Design decisions
+
+| Decision | Reason |
+|---|---|
+| PostgreSQL with pgvector | One database serves both SQL and vector search. |
+| ETL written in Python | It is self-contained and easy to package with Docker. |
+| Original IDs as keys, no slowly changing dimensions | The data is loaded as a whole, not updated over time. |
+| Sprint results in their own table | So that sprint wins are not counted as Grand Prix wins. |
+| Full reload in one transaction, then row count and point total checks | Running it again gives the same result; a failed load keeps the old data. |
+| Local embeddings (`BAAI/bge-small-en-v1.5` with fastembed) | Indexing and search use no Gemini quota. |
+| No vector index | There are only a few dozen chunks. |
+| Retrieval at all | The notes are small enough to fit in the prompt. Retrieval is here to show the technique and leave room to grow. |
+| LangChain `create_agent` | It handles the tool loop. The SQL check, document search and source tracking are this project's own code. |
+| SQL and sources are recorded by code from the tool calls | The model cannot make up a source. |
+| At most 6 model calls, then `failed` | It bounds quota use and does not guess an answer. |
+| Read-only role `f1_reader` | The main protection against harmful SQL. |
+| Read-only transaction, 5 second timeout, single `SELECT` check with sqlglot, 200 row cap | Extra layers around the role. |
+| `api` gets no admin connection, `init` gets no Gemini key | Each container has only what it needs. |
+| Ports bound to `127.0.0.1` | The API has no login. |
+| One static HTML page | No frontend build step. |
+| Pinned versions of the direct dependencies | LangChain's API changes often. |
+
+## Limits
+
+- The data ends with the 2024 season.
+- There is no lap-by-lap data (`lap_times` is not loaded), and nothing about tyres,
+  weather, telemetry or salaries.
+- Pit stops start in 2011, fastest laps in 2004, and qualifying is complete only
+  from 2003. See [data coverage](docs/knowledge/data_coverage.md).
+- One question at a time; there is no conversation history.
+- The shown SQL and sources are what really ran. They do not prove that the answer
+  text is correct.
+- The free tier of the model has a quota. When it is used up, the API returns 503.
+- Quality has never been measured.
+
+## Data source
+
+The CSV files in `data/` originate from the Ergast Developer API. Their original
+terms apply.
+
+**Those terms have not been verified. Check them before publishing this repository
+or the CSV files anywhere.** On 31 December 2026, <https://ergast.com/mrd/terms/>
+returned "404 Not Found", and <https://ergast.com/mrd/> showed no terms text or data
+license.
+
+[Jolpica F1](https://github.com/jolpica/jolpica-f1), an Ergast-compatible successor,
+[licenses its data](https://github.com/jolpica/jolpica-f1/blob/main/TERMS.md) under
+CC BY-NC-SA 4.0. That statement covers Jolpica's data, not necessarily these files.
+
+## AI assistance
+
+AI assistance was used to write the code of this project.
