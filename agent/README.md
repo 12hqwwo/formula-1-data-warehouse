@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏎️ F1 Data Agent
+# F1 Data Agent
 
 **Ask about Formula 1 in English or Vietnamese. Get the answer, and the SQL behind it.**
 
@@ -19,18 +19,18 @@ A LangChain agent queries a PostgreSQL warehouse of Formula 1 results (1950 to 2
 or searches a few notes on rules and definitions. It answers in the language of the
 question and shows what it actually ran or read.
 
-## ✨ Features
+## Features
 
 | | |
 |---|---|
-| 💬 **Chat page** | Questions and answers as a conversation, with a history kept in your browser. |
-| 🔍 **Verifiable answers** | The SQL and sources are recorded by code from the tool calls, not written by the model. |
-| 🛡️ **Read-only by design** | A dedicated database role, a read-only transaction, a `SELECT`-only check and a timeout. |
-| 📖 **Retrieval** | Rules and metric definitions are searched with local embeddings in pgvector. |
-| 🧪 **Evaluation set** | 30 graded questions with gold answers checked against the CSV files. |
-| 📦 **One command** | `docker compose up` builds the database, loads the data and starts the app. |
+| **Chat page** | Questions and answers as a conversation, with a history kept in your browser. |
+| **Verifiable answers** | The SQL and sources are recorded by code from the tool calls, not written by the model. |
+| **Read-only by design** | A dedicated database role, a read-only transaction, a `SELECT`-only check and a timeout. |
+| **Retrieval** | Rules and metric definitions are searched with local embeddings in pgvector. |
+| **Evaluation set** | 30 graded questions with gold answers checked against the CSV files. |
+| **One command** | `docker compose up` builds the database, loads the data and starts the app. |
 
-## 📸 Screenshots
+## Screenshots
 
 The page text is in Vietnamese; questions can be in English or Vietnamese.
 
@@ -41,7 +41,7 @@ The page text is in Vietnamese; questions can be in English or Vietnamese.
 </tr>
 </table>
 
-## 🧭 Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -63,7 +63,7 @@ Docker Compose has three services:
   and exits.
 - `api`: starts after `init` succeeds. It serves the page and `POST /ask`.
 
-## 🚀 Quick start
+## Quick start
 
 You need Docker Desktop and a Gemini API key. Create the key in
 [Google AI Studio](https://aistudio.google.com/apikey) and **do not enable billing**.
@@ -116,7 +116,7 @@ Integration tests are skipped when no database is reachable. To run them, start 
 with `docker compose up -d db` first. They drop and recreate the database `f1_test`
 and set the password of the role `f1_reader` to `READER_PASSWORD`.
 
-## 🧠 Design decisions
+## Design decisions
 
 <details>
 <summary>Why it is built this way</summary>
@@ -143,14 +143,14 @@ and set the password of the role `f1_reader` to `READER_PASSWORD`.
 
 </details>
 
-## 🧪 Evaluation
+## Evaluation
 
 `eval/` holds the graded questions, a dev set for tuning the prompt and the grader.
 **No score on the graded questions has been published yet.** The graded questions are
 in English, so a score will say nothing about Vietnamese. See
 [eval/README.md](eval/README.md) for how a score is measured and reported.
 
-## ⚠️ Limits
+## Limits
 
 - The data ends with the 2024 season.
 - There is no lap-by-lap data (`lap_times` is not loaded), and nothing about tyres,
@@ -164,7 +164,7 @@ in English, so a score will say nothing about Vietnamese. See
 - A query that returns 0 rows still counts as evidence for an answer.
 - The free tier of the model has a quota. When it is used up, the API returns 503.
 
-## 📚 Data source
+## Data source
 
 The CSV files in `data/` originate from the Ergast Developer API. Their original
 terms apply.
@@ -178,7 +178,7 @@ license.
 [licenses its data](https://github.com/jolpica/jolpica-f1/blob/main/TERMS.md) under
 CC BY-NC-SA 4.0. That statement covers Jolpica's data, not necessarily these files.
 
-## 🤖 AI assistance
+## AI assistance
 
 AI assistance was used to write the code of this project, the knowledge notes, the
 evaluation questions and their gold SQL.
