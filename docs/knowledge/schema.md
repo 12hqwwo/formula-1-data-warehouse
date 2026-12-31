@@ -26,7 +26,7 @@ The key is `result_id`. A driver can appear twice in one race (shared cars, 1950
 
 ## Sprint, qualifying and pit stop tables
 
-- `f1.fact_sprint_result`: sprint races, with the same main columns as race results. Sprints are not Grands Prix, so sprint winners are not race winners.
+- `f1.fact_sprint_result`: sprint races, with the same main columns as race results, but no `fastest_lap_rank` and no `fastest_lap_speed`. Sprints are not Grands Prix, so sprint winners are not race winners.
 - `f1.fact_qualifying`: qualifying position and lap times `q1_ms`, `q2_ms`, `q3_ms` in milliseconds.
 - `f1.fact_pit_stop`: one row per stop (`race_id`, `driver_id`, `stop`, `lap`, `duration_ms`).
 

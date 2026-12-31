@@ -39,6 +39,9 @@ def values_bound_to_years(answer: str, by_year: dict[str, list[str]]) -> bool:
     words = "|".join(re.escape(v) for group in by_year.values() for v in group)
     value = rf"(?<![\w.])(?:{words})(?!\w|\.\d)"
     year = rf"(?<![\w.])(?:{'|'.join(by_year)})(?!\d)"
+    paired = _respectively(text, by_year, value, year)
+    if paired is not None:
+        return paired
     value_then_year = re.compile(
         rf"(?P<value>{value})"
         r"(?:\s*,\s*\d+)*"  # the rest of a list such as "3, 2, 1"
@@ -62,6 +65,30 @@ def values_bound_to_years(answer: str, by_year: dict[str, list[str]]) -> bool:
             found[waiting].add(token["value"])
             waiting = None
     return all(found[key] and found[key] <= set(group) for key, group in by_year.items())
+
+
+def _respectively(text: str, by_year: dict, value: str, year: str) -> bool | None:
+    """Grade "3 and 8 points respectively"; None when the answer is not plainly that.
+
+    The values follow the years as the answer pairs them ("2022 and 2021"), or the
+    order of by_year when it names no year. Any other year or value leaves it unread.
+    """
+    pair = re.search(
+        rf"(?P<first>{value})(?: points?)?,? and (?P<second>{value})", text
+    )
+    if len(by_year) != 2 or not pair or len(re.findall(r"\brespectively\b", text)) != 1:
+        return None
+    if len(re.findall(value, text)) != 2:
+        return None
+    years = re.findall(year, text)
+    if not years:
+        years = list(by_year)
+    elif not (
+        len(set(years)) == len(years) == 2
+        and re.search(rf"{years[0]} and (?:in )?{years[1]}", text)
+    ):
+        return None
+    return all(pair[name] in by_year[y] for name, y in zip(("first", "second"), years))
 
 
 def grade(question: dict, answer: AgentAnswer) -> bool:

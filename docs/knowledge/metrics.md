@@ -16,7 +16,7 @@ Pole position means starting first on the grid: `grid = 1` in `fact_race_result`
 
 ## DNF (did not finish)
 
-A DNF is a retirement without classification: `position_text = 'R'`. Disqualifications (D), exclusions (E), withdrawals (W), failures to qualify (F) and unclassified finishers (N) are not counted as DNF. A driver who retires late can still be classified, with a `position`, and is then not a DNF.
+A DNF is a retirement without classification: `position_text = 'R'`. Disqualifications (D), exclusions (E), withdrawals (W), failures to qualify (F) and unclassified finishers (N) are not counted as DNF. A driver who retires late can still be classified, with a `position`, and is then not a DNF. Shared cars can give one driver two retirements in one race, so count the races a driver did not finish with `count(DISTINCT race_id)`.
 
 ## Race entries and starts
 

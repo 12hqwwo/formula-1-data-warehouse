@@ -97,7 +97,7 @@ and set the password of the role `f1_reader` to `READER_PASSWORD`.
 | Retrieval at all | The notes are small enough to fit in the prompt. Retrieval is here to show the technique and leave room to grow. |
 | LangChain `create_agent` | It handles the tool loop. The SQL check, document search and source tracking are this project's own code. |
 | SQL and sources are recorded by code from the tool calls | The model cannot make up a source. |
-| At most 6 model calls, then `failed` | It bounds quota use and does not guess an answer. |
+| At most 6 model calls, each retried at most once, then `failed` | It bounds quota use and does not guess an answer. |
 | Read-only role `f1_reader` | The main protection against harmful SQL. |
 | Read-only transaction, 5 second timeout, single `SELECT` check with sqlglot, 200 row cap | Extra layers around the role. |
 | `api` gets no admin connection, `init` gets no Gemini key | Each container has only what it needs. |
@@ -111,10 +111,11 @@ and set the password of the role `f1_reader` to `READER_PASSWORD`.
 - There is no lap-by-lap data (`lap_times` is not loaded), and nothing about tyres,
   weather, telemetry or salaries.
 - Pit stops start in 2011, fastest laps in 2004, and qualifying is complete only
-  from 2003. See [data coverage](docs/knowledge/data_coverage.md).
+  for 1995 and from 2003. See [data coverage](docs/knowledge/data_coverage.md).
 - One question at a time; there is no conversation history.
 - The shown SQL and sources are what really ran. They do not prove that the answer
   text is correct.
+- A query that returns 0 rows still counts as evidence for an answer.
 - The free tier of the model has a quota. When it is used up, the API returns 503.
 - Quality has never been measured.
 
@@ -134,4 +135,5 @@ CC BY-NC-SA 4.0. That statement covers Jolpica's data, not necessarily these fil
 
 ## AI assistance
 
-AI assistance was used to write the code of this project.
+AI assistance was used to write the code of this project, the knowledge notes, the
+evaluation questions and their gold SQL.

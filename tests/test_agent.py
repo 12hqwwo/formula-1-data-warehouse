@@ -160,8 +160,9 @@ def test_finish_on_the_sixth_call_counts():
     assert (a.status, a.answer, a.llm_calls) == ("answered", "Late", 6)
 
 
-def test_plain_text_reply_fails():
-    assert ask(AIMessage(content="It was Hamilton.")).status == "failed"
+def test_plain_text_reply_fails_and_counts_the_model_call():
+    a = ask(AIMessage(content="It was Hamilton."))
+    assert (a.status, a.llm_calls) == ("failed", 1)
 
 
 def test_answer_without_evidence_fails():
@@ -346,7 +347,8 @@ def test_build_agent_wires_model_database_and_search(monkeypatch):
 
     assert first.status == "answered" and first.sources[0].file == "m.md"
     assert built["model"] == settings.gemini_model
-    assert built["temperature"] == 0
+    # The model ignores it and the library warns on every call.
+    assert "temperature" not in built
     assert built["api_key"] is key
     assert connects == [("dsn", {"autocommit": True, "connect_timeout": 5})]
 
@@ -354,7 +356,8 @@ def test_build_agent_wires_model_database_and_search(monkeypatch):
 @pytest.mark.parametrize(
     "fact",
     ["count(DISTINCT race_id)", "count(DISTINCT (race_id, position))", "position_text = 'R'",
-     "grid = 1", "pit lane", "cumulative", "unaccent", "search_docs", "1950", "2024"],
+     "grid = 1", "pit lane",
+     "to count starts, use count(DISTINCT race_id)", "forename || ' ' || surname", "cumulative", "unaccent", "search_docs", "1950", "2024"],
 )
 def test_prompt_states_the_data_traps(fact):
     assert fact in SYSTEM_PROMPT

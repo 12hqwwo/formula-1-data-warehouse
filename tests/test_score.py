@@ -132,10 +132,41 @@ def test_double_points_wordings(text, ok):
         "1950 to 1959 and 2019-24",
         "1950 to 1959 and 2019\u201324",
         "1950 to 1959, and from 2019 until removed in 2025",
+        "1950-59 and 2019-2024",
+        "1950\u201359 and 2019\u20132024",
     ],
 )
 def test_fastest_lap_period_wordings(text):
     assert graded("docs-04", text, "scoring_rules.md")
+
+
+@pytest.mark.parametrize(
+    "period", ["2019 to 2025", "2019-2025", "2019\u20132025", "2019 through 2025"]
+)
+def test_fastest_lap_point_did_not_last_into_2025(period):
+    assert not graded("docs-04", f"1950 to 1959 and {period}", "scoring_rules.md")
+
+
+@pytest.mark.parametrize(
+    "text,ok",
+    [
+        ("3 and 8 points respectively", True),
+        ("Three and eight points, respectively.", True),
+        ("The winner got 3 points and 8 points respectively.", True),
+        ("In 2021 and 2022 the winner got 3 and 8 points respectively.", True),
+        ("3 and 8 points respectively in 2021 and 2022.", True),
+        ("3 and 8 points in 2021 and 2022, respectively.", True),
+        ("8 and 3 points respectively in 2022 and 2021.", True),
+        ("8 and 3 points respectively", False),
+        ("In 2021 and 2022 the winner got 8 and 3 points respectively.", False),
+        ("3 and 8 points respectively in 2022 and 2021.", False),
+        ("8 and 3 points in 2021 and 2022, respectively.", False),
+        ("Since 2022 it differs: 8 and 3 points respectively for 2021 and 2022.", False),
+        ("From 2022 it is 8; before, 3 and 8 points respectively.", False),
+    ],
+)
+def test_sprint_points_given_respectively(text, ok):
+    assert graded("docs-02", text, "scoring_rules.md") is ok
 
 
 @pytest.mark.parametrize(

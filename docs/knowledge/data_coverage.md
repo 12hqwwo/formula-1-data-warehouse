@@ -16,7 +16,7 @@ Fastest lap times and ranks are available from 2004. Lap times are missing for t
 
 ## Qualifying data: from 1994
 
-Qualifying results start in 1994, but from 1994 to 2002 only some races are covered. Coverage is complete from 2003. For starting positions in earlier seasons, use `grid` in the race results.
+Qualifying results start in 1994. Every race of 1995 is covered, but in 1994 and from 1996 to 2002 only some races are. Coverage is complete from 2003. For starting positions in earlier seasons, use `grid` in the race results.
 
 ## Sprint data: from 2021
 

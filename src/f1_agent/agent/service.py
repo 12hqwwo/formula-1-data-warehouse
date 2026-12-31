@@ -127,7 +127,7 @@ def _to_answer(messages: list[BaseMessage]) -> AgentAnswer:
     sources: dict[tuple[str, str], Source] = {}
     final = None
     for msg in messages:
-        if isinstance(msg, AIMessage) and (msg.tool_calls or msg.invalid_tool_calls):
+        if isinstance(msg, AIMessage):
             llm_calls += 1
         if not isinstance(msg, ToolMessage) or msg.status != "success" or msg.artifact is None:
             continue
@@ -140,7 +140,13 @@ def _to_answer(messages: list[BaseMessage]) -> AgentAnswer:
             final = final or msg.artifact
     if final is None or (final["status"] == "answered" and not (sql or sources)):
         final = {"status": "failed", "answer": FAILED_ANSWER}
-    return AgentAnswer(**final, sql=sql, sources=list(sources.values()), llm_calls=llm_calls)
+    return AgentAnswer(
+        **final,
+        sql=sql,
+        sources=list(sources.values()),
+        # At the limit the middleware adds its own message, which is not a model call.
+        llm_calls=min(llm_calls, MAX_LLM_CALLS),
+    )
 
 
 def build_agent(settings: Settings) -> F1Agent:
@@ -152,7 +158,6 @@ def build_agent(settings: Settings) -> F1Agent:
     model = ChatGoogleGenerativeAI(
         model=settings.gemini_model,
         api_key=settings.gemini_api_key,
-        temperature=0,
         # The library default (6 attempts, no timeout) burns quota and can hang.
         max_retries=2,
         timeout=30,

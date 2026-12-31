@@ -127,7 +127,7 @@ CREATE TABLE IF NOT EXISTS f1.fact_constructor_standing (
 
 -- Columns that are easy to misread.
 COMMENT ON COLUMN f1.fact_race_result.grid IS
-    'Starting position; 0 means the driver started from the pit lane.';
+    'Starting position; 0 means a pit lane start or that the driver did not start.';
 COMMENT ON COLUMN f1.fact_race_result.position IS
     'Finishing position; NULL when the driver was not classified.';
 COMMENT ON COLUMN f1.fact_race_result.fastest_lap_speed IS
@@ -135,7 +135,7 @@ COMMENT ON COLUMN f1.fact_race_result.fastest_lap_speed IS
 COMMENT ON COLUMN f1.fact_race_result.fastest_lap_rank IS
     'Rank of this result''s fastest lap within the race; 1 is the fastest of the race.';
 COMMENT ON COLUMN f1.fact_sprint_result.grid IS
-    'Starting position; 0 means the driver started from the pit lane.';
+    'Starting position; 0 means a pit lane start or that the driver did not start.';
 COMMENT ON COLUMN f1.fact_sprint_result.position IS
     'Finishing position in the sprint; NULL when the driver was not classified.';
 COMMENT ON COLUMN f1.fact_pit_stop.duration_ms IS

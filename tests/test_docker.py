@@ -32,6 +32,10 @@ def test_services_start_in_order():
     }
 
 
+def test_first_start_of_the_database_gets_time():
+    assert SERVICES["db"]["healthcheck"]["start_period"] == "30s"
+
+
 def test_ports_are_local_only():
     ports = [port for service in SERVICES.values() for port in service.get("ports", [])]
     assert "127.0.0.1:8000:8000" in ports

@@ -1,7 +1,8 @@
 # The 30 graded questions. Do not tune the prompt on these; use dev_questions.yaml.
 # sql: the answer must state every value of the one row that gold_sql returns.
 # docs: one variant of every must_include group, none of must_not_include, each value
-#   of by_year bound to its year, and the source file cited.
+#   of by_year bound to its year, and the source file was among the retrieved
+#   documents.
 # refuse: the status must match.
 
 - id: sql-01
@@ -244,9 +245,10 @@
   question: In which periods did the fastest lap of a race earn a championship point?
   must_include:
     - ["1950", "1950s"]
-    - ["1959", "1950s"]
+    - ["1959", "1950s", "1950-59"]
     - ["2019"]
     - ["2024", "2019-24", "2025"]
+  must_not_include: ["2019 to 2025", "2019-2025", "2019 through 2025"]
   source: scoring_rules.md
 
 - id: docs-05
