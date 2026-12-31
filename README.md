@@ -1,12 +1,12 @@
 # F1 Data Agent
 
-Ask a question in English about Formula 1, seasons 1950 to 2024. A LangChain agent
+Ask a question in English or Vietnamese about Formula 1, seasons 1950 to 2024. A LangChain agent
 queries a PostgreSQL warehouse or searches a few notes, then answers and shows the
 SQL it ran or the documents it found.
 
-**Status:** nothing has been measured yet. There are no accuracy, latency or cost
-figures. The Docker setup below has not been run, and the agent has not been tried
-with a real Gemini key.
+**Status:** the Docker setup and a real Gemini key have been tried. No score on the
+graded questions has been published yet, and there are no latency or cost figures.
+The graded questions are in English, so they say nothing about Vietnamese.
 
 ## Architecture
 

@@ -71,7 +71,10 @@ def build_tools(
 
     @tool("search_docs", response_format="content_and_artifact")
     def search(query: str) -> tuple[str, list[tuple[str, str]] | None]:
-        """Search the project's notes on rules, metric definitions and data coverage."""
+        """Search the project's notes on rules, metric definitions and data coverage.
+
+        The notes are English only: write the query in English.
+        """
         try:
             chunks = search_docs(query)
         except (psycopg.Error, UnicodeError) as error:

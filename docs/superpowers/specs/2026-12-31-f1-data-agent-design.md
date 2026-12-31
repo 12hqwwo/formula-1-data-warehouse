@@ -6,7 +6,7 @@ Mục đánh dấu **[đề xuất]** là lựa chọn của người viết thi
 
 ## 1. Mục đích
 
-Dự án cá nhân để đưa vào CV. Người dùng hỏi về Formula 1 bằng tiếng Anh. Agent tự truy vấn PostgreSQL hoặc tra tài liệu, rồi trả lời kèm câu SQL đã chạy hoặc nguồn tài liệu.
+Dự án cá nhân để đưa vào CV. Người dùng hỏi về Formula 1 bằng tiếng Anh hoặc tiếng Việt (bổ sung sau bản đầu; bộ chấm chỉ đo tiếng Anh). Agent tự truy vấn PostgreSQL hoặc tra tài liệu, rồi trả lời kèm câu SQL đã chạy hoặc nguồn tài liệu.
 
 Dự án thành công khi:
 

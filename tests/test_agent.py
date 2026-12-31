@@ -361,3 +361,15 @@ def test_build_agent_wires_model_database_and_search(monkeypatch):
 )
 def test_prompt_states_the_data_traps(fact):
     assert fact in SYSTEM_PROMPT
+
+
+def test_prompt_answers_in_the_language_of_the_question():
+    assert "language of the question" in SYSTEM_PROMPT
+    assert "Vietnamese" in SYSTEM_PROMPT
+    assert "Write the answer in English" not in SYSTEM_PROMPT
+
+
+def test_search_is_told_to_query_in_english():
+    # The notes and the embedding model are English only.
+    tools = {t.name: t for t in build_tools(lambda q: None, lambda q: [])}
+    assert "in English" in tools["search_docs"].description

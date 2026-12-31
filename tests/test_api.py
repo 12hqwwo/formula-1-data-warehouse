@@ -156,3 +156,10 @@ def test_page_is_served_and_never_uses_innerhtml(client):
 def test_page_is_shipped_with_a_regular_install():
     pyproject = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text("utf-8")
     assert 'f1_agent = ["static/*.html"]' in pyproject
+
+
+def test_page_is_in_vietnamese(client):
+    html = client.get("/").text
+    assert '<html lang="vi">' in html
+    for text in ("Đặt câu hỏi", "Trả lời", "Câu SQL đã chạy", "Nguồn", "Đang xử lý"):
+        assert text in html
