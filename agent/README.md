@@ -4,12 +4,12 @@
 
 **Ask about Formula 1 in English or Vietnamese. Get the answer, and the SQL behind it.**
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17%20%2B%20pgvector-4169E1?logo=postgresql&logoColor=white)
-![LangChain](https://img.shields.io/badge/LangChain-1.7-1C3C3C?logo=langchain&logoColor=white)
-![Gemini](https://img.shields.io/badge/Gemini-API-8E75B2?logo=googlegemini&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17%20%2B%20pgvector-4169E1)
+![LangChain](https://img.shields.io/badge/LangChain-1.7-1C3C3C)
+![Gemini](https://img.shields.io/badge/Gemini-API-8E75B2)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
 
 <img src="docs/images/chat.png" alt="Chat page: a question list on the left, questions and answers on the right, with the SQL of one answer open" width="900">
 
