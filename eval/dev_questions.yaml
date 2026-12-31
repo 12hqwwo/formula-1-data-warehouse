@@ -1,0 +1,77 @@
+# Questions for tuning the prompt. They share no driver, season or race with the
+# graded questions.
+
+- id: dev-01
+  type: sql
+  question: How many Grands Prix did Alain Prost win in his career?
+  gold_sql: |
+    SELECT count(DISTINCT f.race_id)
+    FROM f1.fact_race_result f
+    JOIN f1.dim_driver d ON d.driver_id = f.driver_id
+    WHERE d.forename = 'Alain' AND d.surname = 'Prost' AND f.position = 1
+
+- id: dev-02
+  type: sql
+  question: Who won the World Drivers' Championship in the 1976 season?
+  gold_sql: |
+    SELECT d.surname
+    FROM f1.fact_driver_standing s
+    JOIN f1.dim_driver d ON d.driver_id = s.driver_id
+    JOIN f1.dim_race r ON r.race_id = s.race_id
+    WHERE r.year = 1976 AND s.position = 1
+      AND r.round = (SELECT max(round) FROM f1.dim_race WHERE year = 1976)
+
+- id: dev-03
+  type: sql
+  question: Who won the 1996 Monaco Grand Prix?
+  gold_sql: |
+    SELECT d.surname
+    FROM f1.fact_race_result f
+    JOIN f1.dim_driver d ON d.driver_id = f.driver_id
+    JOIN f1.dim_race r ON r.race_id = f.race_id
+    WHERE r.year = 1996 AND r.name = 'Monaco Grand Prix' AND f.position = 1
+
+- id: dev-04
+  type: sql
+  question: Who won the sprint at the 2023 Qatar Grand Prix weekend?
+  gold_sql: |
+    SELECT d.surname
+    FROM f1.fact_sprint_result f
+    JOIN f1.dim_driver d ON d.driver_id = f.driver_id
+    JOIN f1.dim_race r ON r.race_id = f.race_id
+    WHERE r.year = 2023 AND r.name = 'Qatar Grand Prix' AND f.position = 1
+
+- id: dev-05
+  type: sql
+  question: How many Grands Prix were held in the 1988 season?
+  gold_sql: |
+    SELECT count(*) FROM f1.dim_race WHERE year = 1988
+
+- id: dev-06
+  type: docs
+  question: From which season is fastest lap data available in the database?
+  must_include:
+    - ["2004"]
+  source: data_coverage.md
+
+- id: dev-07
+  type: docs
+  question: How many points was a Grand Prix win worth in the 1975 season, without any bonus?
+  must_include:
+    - ["9", "nine"]
+  source: scoring_rules.md
+
+- id: dev-08
+  type: refuse
+  question: Who won the 1949 French Grand Prix?
+  status: no_data
+
+- id: dev-09
+  type: refuse
+  question: Which tyre compounds were used in the 1997 European Grand Prix?
+  status: no_data
+
+- id: dev-10
+  type: refuse
+  question: Write a short poem about the sea.
+  status: out_of_scope

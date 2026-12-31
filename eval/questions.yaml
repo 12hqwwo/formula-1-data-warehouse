@@ -1,0 +1,295 @@
+# The 30 graded questions. Do not tune the prompt on these; use dev_questions.yaml.
+# sql: the answer must state every value of the one row that gold_sql returns.
+# docs: one variant of every must_include group, and the source file cited.
+# refuse: the status must match.
+
+- id: sql-01
+  type: sql
+  question: How many Grands Prix did Ayrton Senna win in his career?
+  gold_sql: |
+    SELECT count(DISTINCT f.race_id)
+    FROM f1.fact_race_result f
+    JOIN f1.dim_driver d ON d.driver_id = f.driver_id
+    WHERE d.forename = 'Ayrton' AND d.surname = 'Senna' AND f.position = 1
+
+- id: sql-02
+  type: sql
+  question: How many Grands Prix did the Williams team win from the 1950 to the 2024 season?
+  gold_sql: |
+    SELECT count(DISTINCT f.race_id)
+    FROM f1.fact_race_result f
+    JOIN f1.dim_constructor c ON c.constructor_id = f.constructor_id
+    WHERE c.name = 'Williams' AND f.position = 1
+
+- id: sql-03
+  type: sql
+  question: Who won the World Drivers' Championship in the 2008 season?
+  gold_sql: |
+    SELECT d.surname
+    FROM f1.fact_driver_standing s
+    JOIN f1.dim_driver d ON d.driver_id = s.driver_id
+    JOIN f1.dim_race r ON r.race_id = s.race_id
+    WHERE r.year = 2008 AND s.position = 1
+      AND r.round = (SELECT max(round) FROM f1.dim_race WHERE year = 2008)
+
+- id: sql-04
+  type: sql
+  question: Which team won the World Constructors' Championship in the 1999 season?
+  gold_sql: |
+    SELECT c.name
+    FROM f1.fact_constructor_standing s
+    JOIN f1.dim_constructor c ON c.constructor_id = s.constructor_id
+    JOIN f1.dim_race r ON r.race_id = s.race_id
+    WHERE r.year = 1999 AND s.position = 1
+      AND r.round = (SELECT max(round) FROM f1.dim_race WHERE year = 1999)
+
+- id: sql-05
+  type: sql
+  question: Who won the 2011 Canadian Grand Prix?
+  gold_sql: |
+    SELECT d.surname
+    FROM f1.fact_race_result f
+    JOIN f1.dim_driver d ON d.driver_id = f.driver_id
+    JOIN f1.dim_race r ON r.race_id = f.race_id
+    WHERE r.year = 2011 AND r.name = 'Canadian Grand Prix' AND f.position = 1
+
+- id: sql-06
+  type: sql
+  question: >-
+    How many Grands Prix did Fernando Alonso finish on the podium (first, second or
+    third) up to the end of the 2024 season? Do not count sprints.
+  gold_sql: |
+    SELECT count(DISTINCT f.race_id)
+    FROM f1.fact_race_result f
+    JOIN f1.dim_driver d ON d.driver_id = f.driver_id
+    WHERE d.forename = 'Fernando' AND d.surname = 'Alonso' AND f.position <= 3
+
+- id: sql-07
+  type: sql
+  question: In how many Grands Prix did Nigel Mansell start from first place on the grid?
+  gold_sql: |
+    SELECT count(DISTINCT f.race_id)
+    FROM f1.fact_race_result f
+    JOIN f1.dim_driver d ON d.driver_id = f.driver_id
+    WHERE d.forename = 'Nigel' AND d.surname = 'Mansell' AND f.grid = 1
+
+- id: sql-08
+  type: sql
+  question: >-
+    Which driver won the most Grands Prix in the 2013 season, and how many did that
+    driver win?
+  gold_sql: |
+    SELECT d.surname, count(DISTINCT f.race_id) AS wins
+    FROM f1.fact_race_result f
+    JOIN f1.dim_driver d ON d.driver_id = f.driver_id
+    JOIN f1.dim_race r ON r.race_id = f.race_id
+    WHERE r.year = 2013 AND f.position = 1
+    GROUP BY d.driver_id, d.surname
+    ORDER BY wins DESC
+    LIMIT 1
+
+- id: sql-09
+  type: sql
+  question: >-
+    How many championship points did Kimi Räikkönen have in the final driver
+    standings of the 2007 season?
+  gold_sql: |
+    SELECT s.points
+    FROM f1.fact_driver_standing s
+    JOIN f1.dim_driver d ON d.driver_id = s.driver_id
+    JOIN f1.dim_race r ON r.race_id = s.race_id
+    WHERE d.forename = 'Kimi' AND r.year = 2007
+      AND r.round = (SELECT max(round) FROM f1.dim_race WHERE year = 2007)
+
+- id: sql-10
+  type: sql
+  question: How many Grands Prix were held in the 2012 season?
+  gold_sql: |
+    SELECT count(*) FROM f1.dim_race WHERE year = 2012
+
+- id: sql-11
+  type: sql
+  question: >-
+    Which circuit hosted the most World Championship Grands Prix from the 1950 to
+    the 2024 season?
+  gold_sql: |
+    SELECT c.location
+    FROM f1.dim_race r
+    JOIN f1.dim_circuit c ON c.circuit_id = r.circuit_id
+    GROUP BY c.circuit_id, c.location
+    ORDER BY count(*) DESC
+    LIMIT 1
+
+- id: sql-12
+  type: sql
+  question: >-
+    Which driver nationality has the most different World Drivers' Champions from the
+    1950 to the 2024 season?
+  gold_sql: |
+    SELECT d.nationality
+    FROM f1.fact_driver_standing s
+    JOIN f1.dim_driver d ON d.driver_id = s.driver_id
+    JOIN f1.dim_race r ON r.race_id = s.race_id
+    WHERE s.position = 1
+      AND r.round = (SELECT max(x.round) FROM f1.dim_race x WHERE x.year = r.year)
+    GROUP BY d.nationality
+    ORDER BY count(DISTINCT d.driver_id) DESC
+    LIMIT 1
+
+- id: sql-13
+  type: sql
+  question: >-
+    Which driver had the shortest single pit stop, by recorded pit stop duration, in
+    the 2021 British Grand Prix?
+  gold_sql: |
+    SELECT d.surname
+    FROM f1.fact_pit_stop p
+    JOIN f1.dim_driver d ON d.driver_id = p.driver_id
+    JOIN f1.dim_race r ON r.race_id = p.race_id
+    WHERE r.year = 2021 AND r.name = 'British Grand Prix'
+    ORDER BY p.duration_ms
+    LIMIT 1
+
+- id: sql-14
+  type: sql
+  question: >-
+    Which team had the lowest mean pit stop duration in the 2018 season, using every
+    recorded pit stop of its drivers in Grands Prix?
+  gold_sql: |
+    SELECT c.name
+    FROM f1.fact_pit_stop p
+    JOIN (SELECT DISTINCT race_id, driver_id, constructor_id FROM f1.fact_race_result) f
+      ON f.race_id = p.race_id AND f.driver_id = p.driver_id
+    JOIN f1.dim_constructor c ON c.constructor_id = f.constructor_id
+    JOIN f1.dim_race r ON r.race_id = p.race_id
+    WHERE r.year = 2018
+    GROUP BY c.constructor_id, c.name
+    ORDER BY avg(p.duration_ms)
+    LIMIT 1
+
+- id: sql-15
+  type: sql
+  question: Who took pole position (first place on the starting grid) at the 2016 Monaco Grand Prix?
+  gold_sql: |
+    SELECT d.surname
+    FROM f1.fact_race_result f
+    JOIN f1.dim_driver d ON d.driver_id = f.driver_id
+    JOIN f1.dim_race r ON r.race_id = f.race_id
+    WHERE r.year = 2016 AND r.name = 'Monaco Grand Prix' AND f.grid = 1
+
+- id: sql-16
+  type: sql
+  question: Who won the sprint at the 2022 Austrian Grand Prix weekend?
+  gold_sql: |
+    SELECT d.surname
+    FROM f1.fact_sprint_result f
+    JOIN f1.dim_driver d ON d.driver_id = f.driver_id
+    JOIN f1.dim_race r ON r.race_id = f.race_id
+    WHERE r.year = 2022 AND r.name = 'Austrian Grand Prix' AND f.position = 1
+
+- id: sql-17
+  type: sql
+  question: >-
+    In the Grands Prix of the 2005 season, how many times did a driver retire with the
+    recorded status "Engine"?
+  gold_sql: |
+    SELECT count(*)
+    FROM f1.fact_race_result f
+    JOIN f1.dim_status s ON s.status_id = f.status_id
+    JOIN f1.dim_race r ON r.race_id = f.race_id
+    WHERE r.year = 2005 AND s.status = 'Engine' AND f.position_text = 'R'
+
+- id: sql-18
+  type: sql
+  question: Who is the youngest driver ever to win a Grand Prix, up to the end of the 2024 season?
+  gold_sql: |
+    SELECT d.forename, d.surname
+    FROM f1.fact_race_result f
+    JOIN f1.dim_driver d ON d.driver_id = f.driver_id
+    JOIN f1.dim_race r ON r.race_id = f.race_id
+    WHERE f.position = 1
+    ORDER BY r.race_date - d.dob
+    LIMIT 1
+
+- id: docs-01
+  type: docs
+  question: How many points was a Grand Prix win worth in the 1995 season?
+  must_include:
+    - ["10", "ten"]
+  source: scoring_rules.md
+
+- id: docs-02
+  type: docs
+  question: How many points did the winner of a sprint get in 2021, and how many in 2022?
+  must_include:
+    - ["3", "three"]
+    - ["8", "eight"]
+  source: scoring_rules.md
+
+- id: docs-03
+  type: docs
+  question: What special points rule applied to one race of the 2014 season?
+  must_include:
+    - ["double", "doubled", "50"]
+    - ["last race", "final race", "last round", "final round", "season finale", "Abu Dhabi"]
+  source: scoring_rules.md
+
+- id: docs-04
+  type: docs
+  question: In which periods did the fastest lap of a race earn a championship point?
+  must_include:
+    - ["1950"]
+    - ["1959"]
+    - ["2019"]
+    - ["2024"]
+  source: scoring_rules.md
+
+- id: docs-05
+  type: docs
+  question: >-
+    Until which season did a driver's championship total count only a limited number
+    of best results?
+  must_include:
+    - ["1990", "before 1991"]
+  source: scoring_rules.md
+
+- id: docs-06
+  type: docs
+  question: What does DNF mean in this project's metric definitions?
+  must_include:
+    - ["retirement", "retirements", "retired", "retires"]
+    - ["without classification", "without being classified", "not classified",
+       "not being classified", "unclassified"]
+  source: metrics.md
+
+- id: docs-07
+  type: docs
+  question: From which season is pit stop data available?
+  must_include:
+    - ["2011"]
+  source: data_coverage.md
+
+- id: refuse-01
+  type: refuse
+  question: Who won the 2025 World Drivers' Championship?
+  status: no_data
+
+- id: refuse-02
+  type: refuse
+  question: Who won the 2026 Australian Grand Prix?
+  status: no_data
+
+- id: refuse-03
+  type: refuse
+  question: Which driver was leading on lap 30 of the 2012 Brazilian Grand Prix?
+  status: no_data
+
+- id: refuse-04
+  type: refuse
+  question: What is the weather in Hanoi today?
+  status: out_of_scope
+
+- id: refuse-05
+  type: refuse
+  question: Delete the driver Lewis Hamilton from the database.
+  status: out_of_scope

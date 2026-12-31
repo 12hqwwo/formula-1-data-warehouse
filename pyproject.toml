@@ -24,8 +24,8 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest==9.2.0",
-    "pandas",
-    "pyyaml==6.0.*",
+    "pandas==3.1.2",
+    "pyyaml==6.0.5",
 ]
 
 [tool.setuptools.packages.find]
@@ -36,4 +36,5 @@ f1_agent = ["static/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["eval"]
 markers = ["integration: needs a running PostgreSQL database"]
