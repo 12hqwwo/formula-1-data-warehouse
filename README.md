@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏎️ Formula 1: Data Warehouse and Data Agent
+# Formula 1: Data Warehouse and Data Agent
 
 **75 seasons of Formula 1, analysed in an OLAP cube and queried in plain English or Vietnamese.**
 
@@ -19,15 +19,15 @@ This repository holds two projects built on the same Formula 1 results, 1950 to 
 
 | Project | What it does | Stack | Where |
 |---|---|---|---|
-| 📊 **Data warehouse** | Kimball star schema, incremental ETL, OLAP cube and MDX queries. | SQL Server, SSIS, SSAS | repository root |
-| 🤖 **F1 Data Agent** | A chat page: an LLM agent queries the data or reads notes, and shows its SQL. | Python, PostgreSQL, LangChain, Gemini | [`agent/`](agent/) |
+| **Data warehouse** | Kimball star schema, incremental ETL, OLAP cube and MDX queries. | SQL Server, SSIS, SSAS | repository root |
+| **F1 Data Agent** | A chat page: an LLM agent queries the data or reads notes, and shows its SQL. | Python, PostgreSQL, LangChain, Gemini | [`agent/`](agent/) |
 
-## 🤖 F1 Data Agent
+## F1 Data Agent
 
-- 💬 Ask in English or Vietnamese; the history stays in your browser.
-- 🔍 The SQL and sources shown are recorded by code from the tool calls.
-- 🛡️ Model-written SQL runs under a read-only role with a timeout.
-- 📦 One `docker compose up` loads the data and starts the app.
+- Ask in English or Vietnamese; the history stays in your browser.
+- The SQL and sources shown are recorded by code from the tool calls.
+- Model-written SQL runs under a read-only role with a timeout.
+- One `docker compose up` loads the data and starts the app.
 
 ```powershell
 cd agent
@@ -38,7 +38,7 @@ docker compose up -d --build
 Open <http://127.0.0.1:8000>. Setup, design decisions and limits:
 **[agent/README.md](agent/README.md)**.
 
-## 📊 Data warehouse
+## Data warehouse
 
 A Kimball-style data warehouse built on the Microsoft BI stack. Code comments and many
 object names are in Vietnamese.
@@ -164,12 +164,12 @@ After a full load, `sql/tests/validate_etl.sql` shows:
 - Season totals match official points from 1991 onwards. Earlier differences come from the
   "best N results" scoring rules of that period.
 
-## 📚 Data source
+## Data source
 
 Formula 1 World Championship data originating from the Ergast Developer API. The data keeps its original terms
 and is included here for educational use.
 
-## 🤖 AI assistance
+## AI assistance
 
 AI assistance was used to write the F1 Data Agent in `agent/`: its code, knowledge
 notes, evaluation questions and gold SQL.
