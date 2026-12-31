@@ -21,7 +21,9 @@ services:
     build: .
     command: ["python", "-m", "f1_agent.bootstrap"]
     environment:
-      ADMIN_DSN: postgresql://postgres:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/f1
+      # The password is not in the URL, where "@", "/" or "%" would break it.
+      ADMIN_DSN: postgresql://postgres@db:5432/f1
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       READER_PASSWORD: ${READER_PASSWORD:?set READER_PASSWORD in .env}
     depends_on:
       db:
@@ -30,7 +32,8 @@ services:
   api:
     build: .
     environment:
-      READER_DSN: postgresql://f1_reader:${READER_PASSWORD:?set READER_PASSWORD in .env}@db:5432/f1
+      READER_DSN: postgresql://f1_reader@db:5432/f1
+      PGPASSWORD: ${READER_PASSWORD:?set READER_PASSWORD in .env}
       # Not required here, so that db and init run without a key. The api stops at start.
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}

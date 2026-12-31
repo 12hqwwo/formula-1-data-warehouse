@@ -42,10 +42,14 @@ Copy-Item .env.example .env
 notepad .env
 ```
 
-In `.env`, set `GEMINI_API_KEY`, `POSTGRES_PASSWORD` and `READER_PASSWORD`. Use only
-letters and digits in the two passwords, because they are put into connection URLs.
-The `ADMIN_DSN` and `READER_DSN` lines are for running outside Docker; Compose builds
-its own. Never commit `.env`.
+In `.env`, set `GEMINI_API_KEY` and both passwords, `POSTGRES_PASSWORD` and
+`READER_PASSWORD`. The passwords are blank in the example, and Compose does not start
+until both are set. Put a password that contains `$`, `#`, a quote or a space in
+single quotes, or avoid those characters.
+
+The `ADMIN_DSN` and `READER_DSN` lines are only for running outside Docker; Compose
+builds its own. If you use them, replace the placeholder passwords, and use only
+letters and digits there, because the password is part of the URL. Never commit `.env`.
 
 ```powershell
 docker compose up -d --build
@@ -53,7 +57,8 @@ docker compose logs init
 curl.exe http://127.0.0.1:8000/health
 ```
 
-If `curl.exe` cannot connect yet, wait a few seconds and run it again. Then open
+If `curl.exe` cannot connect yet, wait a few seconds and run it again. If `/health`
+still does not answer, read `docker compose logs api`. Then open
 <http://127.0.0.1:8000/>. The first build needs network access to download
 the Python packages and the embedding model.
 
@@ -98,7 +103,7 @@ and set the password of the role `f1_reader` to `READER_PASSWORD`.
 | `api` gets no admin connection, `init` gets no Gemini key | Each container has only what it needs. |
 | Ports bound to `127.0.0.1` | The API has no login. |
 | One static HTML page | No frontend build step. |
-| Pinned versions of the direct dependencies | LangChain's API changes often. |
+| Pinned versions of the runtime dependencies | LangChain's API changes often. |
 
 ## Limits
 

@@ -15,13 +15,13 @@ def _dockerfile() -> list[list[str]]:
 
 def test_api_gets_no_admin_access():
     env = SERVICES["api"]["environment"]
-    assert set(env) == {"READER_DSN", "GEMINI_API_KEY", "GEMINI_MODEL"}
+    assert set(env) == {"READER_DSN", "PGPASSWORD", "GEMINI_API_KEY", "GEMINI_MODEL"}
     assert "POSTGRES_PASSWORD" not in str(env)
     assert "env_file" not in SERVICES["api"]
 
 
 def test_init_gets_no_model_key():
-    assert set(SERVICES["init"]["environment"]) == {"ADMIN_DSN", "READER_PASSWORD"}
+    assert set(SERVICES["init"]["environment"]) == {"ADMIN_DSN", "PGPASSWORD", "READER_PASSWORD"}
     assert "GEMINI" not in str(SERVICES["init"])
 
 
@@ -42,6 +42,21 @@ def test_passwords_have_no_default():
     text = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
     for name in ("POSTGRES_PASSWORD", "READER_PASSWORD"):
         assert text.count("${" + name) == text.count("${" + name + ":?")
+
+
+def test_passwords_are_not_part_of_the_urls():
+    # "@", "/" or "%" in a password would break a URL; libpq reads PGPASSWORD instead.
+    init, api = SERVICES["init"]["environment"], SERVICES["api"]["environment"]
+    assert init["ADMIN_DSN"] == "postgresql://postgres@db:5432/f1"
+    assert api["READER_DSN"] == "postgresql://f1_reader@db:5432/f1"
+    assert init["PGPASSWORD"].startswith("${POSTGRES_PASSWORD:?")
+    assert api["PGPASSWORD"].startswith("${READER_PASSWORD:?")
+
+
+def test_example_env_ships_no_password():
+    lines = (ROOT / ".env.example").read_text(encoding="utf-8").splitlines()
+    assert "POSTGRES_PASSWORD=" in lines
+    assert "READER_PASSWORD=" in lines
 
 
 def test_dockerfile_copies_existing_paths_and_drops_root():
