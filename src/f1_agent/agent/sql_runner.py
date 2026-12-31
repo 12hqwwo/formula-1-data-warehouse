@@ -20,7 +20,7 @@ def run(dsn: str, query: str, max_rows: int = 200, timeout_ms: int = 5000) -> Qu
     Raises UnsafeSQL if the check fails and psycopg.Error if PostgreSQL does.
     """
     check(query)
-    with psycopg.connect(dsn) as conn:
+    with psycopg.connect(dsn, connect_timeout=5) as conn:
         conn.read_only = True
         # Always roll back, so nothing the query changed outlives it.
         with conn.transaction(force_rollback=True):

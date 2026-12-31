@@ -30,3 +30,14 @@ BEGIN
     EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC', current_database());
 END
 $$;
+
+-- A role may signal other sessions of the same role, so one query could stop
+-- every other agent query. A read-only transaction does not prevent that.
+REVOKE EXECUTE ON FUNCTION
+    pg_catalog.pg_cancel_backend(integer),
+    pg_catalog.pg_terminate_backend(integer, bigint)
+FROM PUBLIC;
+
+-- Cap the disk that large sorts and joins of one session may use.
+-- Only a superuser can set or change this limit.
+ALTER ROLE f1_reader SET temp_file_limit = '256MB';

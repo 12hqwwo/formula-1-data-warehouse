@@ -64,3 +64,15 @@ def test_server_rejects_second_statement(reader_dsn, monkeypatch, query):
 def test_transaction_is_read_only(reader_dsn):
     r = run(reader_dsn, "SELECT current_setting('transaction_read_only')")
     assert r.rows == [("on",)]
+
+
+@pytest.mark.parametrize("function", ["pg_cancel_backend", "pg_terminate_backend"])
+def test_cannot_signal_other_sessions(reader_dsn, function):
+    # Aimed at its own session: the permission is the same as for any f1_reader session.
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        run(reader_dsn, f"SELECT {function}(pg_backend_pid())")
+
+
+def test_temp_files_are_limited(reader_dsn):
+    r = run(reader_dsn, "SELECT current_setting('temp_file_limit')")
+    assert r.rows == [("256MB",)]
