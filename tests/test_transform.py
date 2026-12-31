@@ -79,3 +79,16 @@ def test_read_rows_handles_bom_and_missing_values(tmp_path):
 def test_lap_to_ms_rejects_unknown_format(value):
     with pytest.raises(ValueError):
         lap_to_ms(value)
+
+
+def test_ambiguous_csv_columns_are_renamed():
+    for table in ("fact_race_result", "fact_sprint_result"):
+        columns = {target: source for target, source, _ in SPECS[table].columns}
+        assert columns["race_time_ms"] == "milliseconds"
+        assert columns["fastest_lap_number"] == "fastestLap"
+        assert columns["car_number"] == "number"
+        assert not {"milliseconds", "fastest_lap", "number"} & columns.keys()
+    qualifying = {target: source for target, source, _ in SPECS["fact_qualifying"].columns}
+    assert qualifying["car_number"] == "number"
+    assert "number" not in qualifying
+    assert "number" in {target for target, _, _ in SPECS["dim_driver"].columns}
