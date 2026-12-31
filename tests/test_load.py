@@ -41,10 +41,17 @@ def test_failed_load_keeps_old_data(admin_conn, monkeypatch):
     def reject(conn):
         raise load.ValidationError("rejected by test")
 
-    monkeypatch.setattr(load, "validate", reject)
-    with pytest.raises(load.ValidationError):
+    # A marker that a committed reload would overwrite with the CSV value.
+    admin_conn.execute("UPDATE f1.dim_status SET status = 'marker' WHERE status_id = 1")
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(load, "validate", reject)
+            with pytest.raises(load.ValidationError):
+                load.load_all(admin_conn, DATA)
+        query = "SELECT status FROM f1.dim_status WHERE status_id = 1"
+        assert scalar(admin_conn, query) == "marker"
+    finally:
         load.load_all(admin_conn, DATA)
-    assert scalar(admin_conn, "SELECT count(*) FROM f1.fact_race_result") == 26759
 
 
 @pytest.mark.parametrize(
@@ -95,6 +102,10 @@ def test_empty_password_is_refused(admin_conn):
         "CREATE TABLE f1.extra (x int)",
         "CREATE TABLE rag.extra (x int)",
         "CREATE TABLE public.extra (x int)",
+        "CREATE TEMP TABLE extra (x int)",
+        "SELECT lo_creat(-1)",
+        "SELECT lo_create(0)",
+        "SELECT lo_from_bytea(0, 'x')",
     ],
 )
 def test_reader_cannot_write(reader_conn, statement):
