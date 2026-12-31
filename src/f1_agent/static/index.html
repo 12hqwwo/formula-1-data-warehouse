@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 Data Agent</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --line: #8886; --accent: #c8102e; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 46rem; padding: 1.5rem 1rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
+  h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+  h2 { font-size: 1.1rem; }
+  label { display: block; font-weight: 600; margin-bottom: .25rem; }
+  .ask { display: flex; flex-wrap: wrap; gap: .5rem; }
+  input { flex: 1 1 14rem; min-width: 0; }
+  input, button { font: inherit; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .4rem; }
+  button { cursor: pointer; }
+  button:disabled { cursor: progress; opacity: .5; }
+  button[type="submit"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .samples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+  .samples button { font-size: .9rem; text-align: left; }
+  #answer { white-space: pre-wrap; }
+  #error { color: var(--accent); font-weight: 600; }
+  details { margin-top: 1rem; }
+  pre { white-space: pre-wrap; padding: .75rem; border: 1px solid var(--line); border-radius: .4rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>F1 Data Agent</h1>
+  <form id="form">
+    <label for="question">Ask a question about Formula 1</label>
+    <div class="ask">
+      <input id="question" type="text" maxlength="500" required autocomplete="off">
+      <button type="submit">Ask</button>
+    </div>
+  </form>
+  <div class="samples">
+    <button type="button">Which driver has won the most races?</button>
+    <button type="button">Which constructor has scored the most points?</button>
+    <button type="button">How are points awarded in a Grand Prix?</button>
+  </div>
+
+  <section id="result" aria-live="polite">
+    <p id="progress" hidden>Working on it...</p>
+    <p id="error" hidden></p>
+    <div id="reply" hidden>
+      <h2 id="heading">Answer</h2>
+      <p id="answer"></p>
+      <details id="sql-block">
+        <summary>SQL used</summary>
+        <div id="sql"></div>
+      </details>
+      <div id="sources-block">
+        <h2>Sources</h2>
+        <ul id="sources"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+  "use strict";
+  const byId = (id) => document.getElementById(id);
+  const form = byId("form");
+  const input = byId("question");
+  const buttons = document.querySelectorAll("button");
+  const headings = {
+    answered: "Answer",
+    no_data: "No data",
+    out_of_scope: "Out of scope",
+    failed: "No verified answer",
+  };
+  let busy = false;
+
+  function element(tag, text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+  }
+
+  function setBusy(value) {
+    busy = value;
+    for (const button of buttons) button.disabled = value;
+    input.readOnly = value;
+    byId("progress").hidden = !value;
+  }
+
+  function show(data) {
+    byId("heading").textContent = headings[data.status] || "Answer";
+    byId("answer").textContent = data.answer;
+    byId("sql").replaceChildren(...data.sql.map((query) => element("pre", query)));
+    byId("sql-block").hidden = data.sql.length === 0;
+    byId("sources").replaceChildren(
+      ...data.sources.map((source) => element("li", `${source.file}: ${source.heading}`)));
+    byId("sources-block").hidden = data.sources.length === 0;
+    byId("reply").hidden = false;
+  }
+
+  function showError(message) {
+    byId("error").textContent = message;
+    byId("error").hidden = false;
+  }
+
+  async function ask(question) {
+    if (busy || !question) return;
+    setBusy(true);
+    byId("reply").hidden = true;
+    byId("error").hidden = true;
+    try {
+      const response = await fetch("/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+      });
+      const data = await response.json().catch(() => null);
+      if (response.ok && data) show(data);
+      else showError(data?.detail || `The request failed (HTTP ${response.status}).`);
+    } catch {
+      showError("Could not reach the server. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    ask(input.value.trim());
+  });
+
+  for (const button of document.querySelectorAll(".samples button")) {
+    button.addEventListener("click", () => {
+      input.value = button.textContent;
+      ask(input.value);
+    });
+  }
+</script>
+</body>
+</html>
