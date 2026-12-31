@@ -163,3 +163,11 @@ def test_page_is_in_vietnamese(client):
     assert '<html lang="vi">' in html
     for text in ("Đặt câu hỏi", "Trả lời", "Câu SQL đã chạy", "Nguồn", "Đang xử lý"):
         assert text in html
+
+
+def test_page_is_a_chat_with_saved_history(client):
+    html = client.get("/").text
+    assert 'id="log"' in html and 'id="history"' in html
+    assert "localStorage" in html
+    assert "Lịch sử" in html and "Xóa lịch sử" in html
+    assert "trả lời độc lập" in html
