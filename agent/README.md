@@ -68,7 +68,7 @@ Docker Compose has three services:
 You need Docker Desktop and a Gemini API key. Create the key in
 [Google AI Studio](https://aistudio.google.com/apikey) and **do not enable billing**.
 
-In PowerShell, from the project folder:
+In PowerShell, from the `agent/` folder:
 
 ```powershell
 Copy-Item .env.example .env

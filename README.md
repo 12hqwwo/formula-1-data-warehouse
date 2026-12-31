@@ -1,11 +1,49 @@
-# Formula 1 Data Warehouse & OLAP Analytics
+<div align="center">
 
-A Kimball-style data warehouse for Formula 1 results from **1950 to 2024**, built on the Microsoft BI stack:
-SQL Server, SSIS (ETL), SSAS Multidimensional (OLAP cube) and MDX.
+# 🏎️ Formula 1: Data Warehouse and Data Agent
 
-> Academic team project. Code comments and many object names are in Vietnamese.
+**75 seasons of Formula 1, analysed in an OLAP cube and queried in plain English or Vietnamese.**
 
-## Architecture
+![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927?logo=microsoftsqlserver&logoColor=white)
+![SSIS | SSAS](https://img.shields.io/badge/SSIS%20%7C%20SSAS-MDX-5C2D91)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17%20%2B%20pgvector-4169E1?logo=postgresql&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-1.7-1C3C3C?logo=langchain&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+
+<img src="agent/docs/images/chat.png" alt="F1 Data Agent chat page with a question history, answers and the SQL behind one answer" width="900">
+
+</div>
+
+This repository holds two projects built on the same Formula 1 results, 1950 to 2024.
+
+| Project | What it does | Stack | Where |
+|---|---|---|---|
+| 📊 **Data warehouse** | Kimball star schema, incremental ETL, OLAP cube and MDX queries. | SQL Server, SSIS, SSAS | repository root |
+| 🤖 **F1 Data Agent** | A chat page: an LLM agent queries the data or reads notes, and shows its SQL. | Python, PostgreSQL, LangChain, Gemini | [`agent/`](agent/) |
+
+## 🤖 F1 Data Agent
+
+- 💬 Ask in English or Vietnamese; the history stays in your browser.
+- 🔍 The SQL and sources shown are recorded by code from the tool calls.
+- 🛡️ Model-written SQL runs under a read-only role with a timeout.
+- 📦 One `docker compose up` loads the data and starts the app.
+
+```powershell
+cd agent
+Copy-Item .env.example .env   # then set the Gemini key and two passwords
+docker compose up -d --build
+```
+
+Open <http://127.0.0.1:8000>. Setup, design decisions and limits:
+**[agent/README.md](agent/README.md)**.
+
+## 📊 Data warehouse
+
+A Kimball-style data warehouse built on the Microsoft BI stack. Code comments and many
+object names are in Vietnamese.
+
+### Architecture
 
 ```mermaid
 flowchart LR
@@ -17,7 +55,7 @@ flowchart LR
     D --> G["SQL analytics"]
 ```
 
-## Dimensional model
+### Dimensional model
 
 **Dimensions (7):** `DimDate`, `DimRace`, `DimCircuit`, `DimDriver`, `DimConstructor`, `DimStatus`, `DimSeason`.
 
@@ -40,7 +78,7 @@ Techniques used:
 The Kimball design workbook is in [docs/dimensional_model.xlsm](docs/dimensional_model.xlsm) (it contains Excel macros).
 It is based on the Kimball Group dimensional modeling workbook template by Joy Mundy and Warren Thornthwaite.
 
-## ETL
+### ETL
 
 | SSIS package | Purpose |
 |---|---|
@@ -52,9 +90,10 @@ It is based on the Kimball Group dimensional modeling workbook template by Joy M
 Loads are incremental: `ETL_Control` stores a race-date watermark, and `ETL_Log` records rows loaded and updated
 on each run.
 
-## Repository layout
+### Repository layout
 
 ```
+├── agent/                 F1 Data Agent (see agent/README.md)
 ├── data/                  14 source CSV files
 ├── sql/
 │   ├── setup/             create source, staging and warehouse databases; SSAS permissions
@@ -68,7 +107,7 @@ on each run.
 └── run_all.ps1            one-command build
 ```
 
-## Prerequisites
+### Prerequisites
 
 - Windows with **SQL Server 2022** as the **default instance** (Developer edition was used for testing).
 - **Integration Services** (provides `DTExec`) and **Analysis Services in Multidimensional mode**.
@@ -78,7 +117,7 @@ on each run.
 
 The SQL Server service account must be able to read the `data/` folder.
 
-## Quick start
+### Quick start
 
 From the repository root:
 
@@ -93,7 +132,7 @@ This creates the three databases, runs the ETL, deploys and processes the cube, 
 
 Use `-SkipOlap` if Analysis Services is not installed.
 
-## Manual steps
+### Manual steps
 
 1. In `sql/setup/01_create_source.sql`, set `@DataPath` to the absolute path of `data\` (keep the trailing `\`).
 2. Run `01_create_source.sql`, `02_create_stage.sql` and `03_create_dwh.sql` in SSMS.
@@ -107,14 +146,14 @@ Use `-SkipOlap` if Analysis Services is not installed.
 connection managers in the SSIS project, the SSAS data source, `deploy.xmla`, `run_all.ps1`, and the service
 account name in `04_grant_ssas_access.sql`.
 
-## Analysis
+### Analysis
 
 - [olap/scripts/queries.mdx](olap/scripts/queries.mdx): roll-up, drill-down, slice, dice and pivot on driver and
   constructor performance, pit stops, sprint points and championship standings.
 - [sql/analytics/analytics_queries.sql](sql/analytics/analytics_queries.sql): the same domain in T-SQL.
 - [sql/analytics/source_vs_dwh.sql](sql/analytics/source_vs_dwh.sql): query cost on the source vs. the warehouse.
 
-## Data quality checks
+### Data quality checks
 
 After a full load, `sql/tests/validate_etl.sql` shows:
 
@@ -125,7 +164,12 @@ After a full load, `sql/tests/validate_etl.sql` shows:
 - Season totals match official points from 1991 onwards. Earlier differences come from the
   "best N results" scoring rules of that period.
 
-## Data source
+## 📚 Data source
 
 Formula 1 World Championship data originating from the Ergast Developer API. The data keeps its original terms
 and is included here for educational use.
+
+## 🤖 AI assistance
+
+AI assistance was used to write the F1 Data Agent in `agent/`: its code, knowledge
+notes, evaluation questions and gold SQL.
