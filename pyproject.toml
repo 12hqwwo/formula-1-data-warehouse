@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "f1-agent"
+version = "0.1.0"
+description = "Ask questions about Formula 1 data with a LangChain agent over PostgreSQL"
+requires-python = ">=3.12"
+dependencies = [
+    "langchain==1.7.1",
+    "langchain-google-genai==4.6.1",
+    "fastembed==0.10.1",
+    "sqlglot==30.41.0",
+    "psycopg[binary]==3.3.11",
+    "pgvector==0.5.1",
+    "fastapi==0.170.8",
+    "uvicorn==0.58.0",
+    "pydantic-settings==2.16.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "httpx==0.29.0",
+    "pandas",
+    "pyyaml==6.0.*",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: needs a running PostgreSQL database"]
