@@ -1,0 +1,50 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: f1
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      # Localhost only. Host port 5433 avoids a PostgreSQL already installed on 5432.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # -h forces TCP: the temporary server used during first start only has a socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "f1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      # The first start creates the database; failures in this time do not count.
+      start_period: 30s
+
+  init:
+    # Runs once: schema, CSV load and document index. Then it exits.
+    build: .
+    command: ["python", "-m", "f1_agent.bootstrap"]
+    environment:
+      # The password is not in the URL, where "@", "/" or "%" would break it.
+      ADMIN_DSN: postgresql://postgres@db:5432/f1
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      READER_PASSWORD: ${READER_PASSWORD:?set READER_PASSWORD in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: .
+    environment:
+      READER_DSN: postgresql://f1_reader@db:5432/f1
+      PGPASSWORD: ${READER_PASSWORD:?set READER_PASSWORD in .env}
+      # Not required here, so that db and init run without a key. The api stops at start.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+    ports:
+      # Localhost only: the API has no login.
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:

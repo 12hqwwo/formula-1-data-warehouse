@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 Data Agent</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --line: #8884; --accent: #c8102e; --error: #c8102e; --bubble: #8881; }
+  @media (prefers-color-scheme: dark) { :root { --error: #ff8a95; } }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; height: 100dvh; display: flex; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
+  button, input { font: inherit; color: inherit; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .5rem; background: transparent; }
+  button { cursor: pointer; }
+  button:disabled { cursor: progress; opacity: .5; }
+  aside { width: 17rem; flex: none; display: flex; flex-direction: column; gap: .75rem; padding: 1rem; border-right: 1px solid var(--line); min-height: 0; }
+  aside h2 { font-size: 1rem; margin: 0; }
+  #history { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0; }
+  #history button { width: 100%; border: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #history button:hover { background: var(--bubble); }
+  main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  header { padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 1.25rem; margin: 0; }
+  header p { margin: 0; font-size: .85rem; opacity: .75; }
+  #scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 1rem; }
+  #log, .samples, form { max-width: 46rem; margin-inline: auto; }
+  #log { display: flex; flex-direction: column; gap: .75rem; }
+  .question { align-self: flex-end; max-width: 85%; background: var(--accent); color: #fff; padding: .5rem .9rem; border-radius: 1rem 1rem .25rem 1rem; white-space: pre-wrap; }
+  .reply { align-self: flex-start; max-width: 95%; background: var(--bubble); padding: .6rem .9rem; border-radius: 1rem 1rem 1rem .25rem; }
+  .reply p { margin: 0; white-space: pre-wrap; }
+  .tag { font-size: .8rem; font-weight: 600; opacity: .75; }
+  .error { color: var(--error); font-weight: 600; }
+  details { margin-top: .5rem; font-size: .9rem; }
+  details ul { margin: .25rem 0; padding-left: 1.25rem; }
+  pre { white-space: pre-wrap; margin: .5rem 0 0; padding: .6rem; border: 1px solid var(--line); border-radius: .4rem; }
+  .samples { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: 1rem; }
+  .samples button { font-size: .9rem; }
+  footer { padding: .75rem 1rem 1rem; border-top: 1px solid var(--line); }
+  label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  form { display: flex; gap: .5rem; }
+  input { flex: 1; min-width: 0; }
+  form button { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (max-width: 40rem) {
+    body { flex-direction: column; }
+    aside { width: auto; max-height: 30dvh; border-right: 0; border-bottom: 1px solid var(--line); padding: .5rem 1rem; gap: .25rem; }
+  }
+</style>
+</head>
+<body>
+<aside aria-label="Lịch sử">
+  <h2>Lịch sử</h2>
+  <ul id="history"></ul>
+  <button type="button" id="clear">Xóa lịch sử</button>
+</aside>
+<main>
+  <header>
+    <h1>F1 Data Agent</h1>
+    <p>Mỗi câu hỏi được trả lời độc lập, agent không nhớ câu trước.</p>
+  </header>
+  <div id="scroll">
+    <div id="log" aria-live="polite"></div>
+    <div class="samples" id="samples">
+      <button type="button">Tay đua nào thắng nhiều chặng nhất?</button>
+      <button type="button">Đội đua nào ghi nhiều điểm nhất?</button>
+      <button type="button">Điểm trong một chặng Grand Prix được tính thế nào?</button>
+    </div>
+  </div>
+  <footer>
+    <form id="form">
+      <label for="question">Đặt câu hỏi về Formula 1 (tiếng Việt hoặc tiếng Anh)</label>
+      <input id="question" type="text" maxlength="500" required autocomplete="off" placeholder="Đặt câu hỏi về Formula 1...">
+      <button type="submit">Hỏi</button>
+    </form>
+  </footer>
+</main>
+<script>
+  "use strict";
+  const byId = (id) => document.getElementById(id);
+  const form = byId("form");
+  const input = byId("question");
+  const STORE = "f1-agent-history";
+  const KEEP = 100;
+  const headings = {
+    answered: "Trả lời",
+    no_data: "Không có dữ liệu",
+    out_of_scope: "Ngoài phạm vi",
+    failed: "Chưa có câu trả lời được kiểm chứng",
+  };
+  const errors = {
+    422: "Câu hỏi phải có từ 1 đến 500 ký tự.",
+    503: "Model đang hết quota hoặc không phản hồi. Hãy thử lại sau.",
+  };
+  let entries = load();
+  let busy = false;
+
+  // Saved history lives in this browser only; anything unreadable is dropped.
+  function load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE));
+      return saved.filter((e) => typeof e.question === "string" && typeof e.answer === "string"
+        && Array.isArray(e.sql) && Array.isArray(e.sources)).slice(-KEEP);
+    } catch {
+      return [];
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(entries));
+    } catch {
+      // Storage full or blocked: the chat still works, it is just not kept.
+    }
+  }
+
+  function element(tag, text = "", className = "") {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    node.className = className;
+    return node;
+  }
+
+  function scrollDown() {
+    byId("scroll").scrollTop = byId("scroll").scrollHeight;
+  }
+
+  function fillReply(reply, data) {
+    reply.replaceChildren(
+      element("div", headings[data.status] || "Trả lời", "tag"),
+      element("p", data.answer));
+    if (data.sql.length) {
+      const details = element("details");
+      details.append(element("summary", "Câu SQL đã chạy"),
+        ...data.sql.map((query) => element("pre", query)));
+      reply.append(details);
+    }
+    if (data.sources.length) {
+      const details = element("details");
+      const list = element("ul");
+      list.append(...data.sources.map((s) => element("li", `${s.file}: ${s.heading}`)));
+      details.append(element("summary", "Nguồn"), list);
+      reply.append(details);
+    }
+  }
+
+  function addTurn(question) {
+    const asked = element("div", question, "question");
+    const reply = element("div", "", "reply");
+    byId("log").append(asked, reply);
+    byId("samples").hidden = true;
+    return { asked, reply };
+  }
+
+  function showHistory(turns) {
+    byId("history").replaceChildren(...entries.map((entry, i) => {
+      const button = element("button", entry.question);
+      button.type = "button";
+      button.title = entry.time ? new Date(entry.time).toLocaleString("vi-VN") : "";
+      button.addEventListener("click", () => turns[i].scrollIntoView({ block: "start" }));
+      const item = element("li");
+      item.append(button);
+      return item;
+    }).reverse());
+    byId("clear").disabled = busy || entries.length === 0;
+  }
+
+  function render() {
+    byId("log").replaceChildren();
+    byId("samples").hidden = entries.length > 0;
+    showHistory(entries.map((entry) => {
+      const turn = addTurn(entry.question);
+      fillReply(turn.reply, entry);
+      return turn.asked;
+    }));
+    scrollDown();
+  }
+
+  function setBusy(value) {
+    busy = value;
+    for (const button of document.querySelectorAll("form button, .samples button, #clear")) {
+      button.disabled = value;
+    }
+    input.readOnly = value;
+  }
+
+  async function ask(question) {
+    if (busy || !question) return;
+    setBusy(true);
+    const { reply } = addTurn(question);
+    reply.append(element("p", "Đang xử lý..."));
+    input.value = "";
+    scrollDown();
+    let failure = null;
+    try {
+      const response = await fetch("/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+      });
+      const data = await response.json().catch(() => null);
+      if (response.ok && data) {
+        entries = [...entries, { question, time: Date.now(), status: data.status,
+          answer: data.answer, sql: data.sql, sources: data.sources }].slice(-KEEP);
+        save();
+      } else {
+        failure = errors[response.status] || `Yêu cầu thất bại (HTTP ${response.status}).`;
+      }
+    } catch {
+      failure = "Không kết nối được máy chủ. Kiểm tra kết nối rồi thử lại.";
+    }
+    setBusy(false);
+    if (failure) {
+      reply.replaceChildren(element("p", failure, "error"));
+      input.value = question;
+    } else {
+      render();
+    }
+    scrollDown();
+    input.focus();
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    ask(input.value.trim());
+  });
+
+  for (const button of document.querySelectorAll(".samples button")) {
+    button.addEventListener("click", () => ask(button.textContent));
+  }
+
+  byId("clear").addEventListener("click", () => {
+    if (!confirm("Xóa toàn bộ lịch sử hỏi đáp trên trình duyệt này?")) return;
+    entries = [];
+    save();
+    render();
+  });
+
+  render();
+  input.focus();
+</script>
+</body>
+</html>
