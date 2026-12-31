@@ -4,12 +4,12 @@
 
 **75 seasons of Formula 1, analysed in an OLAP cube and queried in plain English or Vietnamese.**
 
-![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927?logo=microsoftsqlserver&logoColor=white)
+![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927)
 ![SSIS | SSAS](https://img.shields.io/badge/SSIS%20%7C%20SSAS-MDX-5C2D91)
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17%20%2B%20pgvector-4169E1?logo=postgresql&logoColor=white)
-![LangChain](https://img.shields.io/badge/LangChain-1.7-1C3C3C?logo=langchain&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17%20%2B%20pgvector-4169E1)
+![LangChain](https://img.shields.io/badge/LangChain-1.7-1C3C3C)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
 
 <img src="agent/docs/images/chat.png" alt="F1 Data Agent chat page with a question history, answers and the SQL behind one answer" width="900">
 
