@@ -9,13 +9,15 @@ NUMBER = re.compile(r"\d+(?:\.\d+)?")
 # A digit run that is not part of a word ("F1") or of a longer number.
 NUMBERS_IN_TEXT = re.compile(r"(?<![a-z0-9_.])\d+(?:\.\d+)?(?![0-9])")
 THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}(?!\d))")
+# Dashes and the curly apostrophe, written the plain way.
+PLAIN = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-", "\u2019": "'"})
 
 
 def _normalise(text: str) -> str:
-    """Ignore case, accents, repeated spaces and thousands separators."""
+    """Ignore case, accents, repeated spaces, thousands separators and dash styles."""
     decomposed = unicodedata.normalize("NFKD", text)
     plain = "".join(c for c in decomposed if not unicodedata.combining(c))
-    return THOUSANDS.sub("", " ".join(plain.casefold().split()))
+    return THOUSANDS.sub("", " ".join(plain.casefold().translate(PLAIN).split()))
 
 
 def contains(answer: str, expected: str) -> bool:
@@ -24,6 +26,42 @@ def contains(answer: str, expected: str) -> bool:
     if NUMBER.fullmatch(expected):
         return any(float(n) == float(expected) for n in NUMBERS_IN_TEXT.findall(answer))
     return re.search(rf"(?<!\w){re.escape(expected)}(?!\w)", answer) is not None
+
+
+def values_bound_to_years(answer: str, by_year: dict[str, list[str]]) -> bool:
+    """Whether each year gets its own value and not the value of another year.
+
+    "3 points in 2021" binds the value to the year after it. Otherwise a year takes
+    the first value that follows it, as in "in 2022 the winner got 8".
+    Only the values named in by_year are looked at.
+    """
+    text = _normalise(answer)
+    words = "|".join(re.escape(v) for group in by_year.values() for v in group)
+    value = rf"(?<![\w.])(?:{words})(?!\w|\.\d)"
+    year = rf"(?<![\w.])(?:{'|'.join(by_year)})(?!\d)"
+    value_then_year = re.compile(
+        rf"(?P<value>{value})"
+        r"(?:\s*,\s*\d+)*"  # the rest of a list such as "3, 2, 1"
+        r"(?:[ -]points?)?"
+        r"(?:\s+for\s+(?:the\s+|a\s+)?(?:sprint\s+)?win(?:ner)?)?"
+        r"\s*(?:(?:in|for|from|during)\s+(?:the\s+)?|\(\s*)"
+        rf"(?P<year>{year})"
+    )
+    found: dict[str, set[str]] = {key: set() for key in by_year}
+
+    def take(match: re.Match) -> str:
+        found[match["year"]].add(match["value"])
+        return " | "
+
+    rest = value_then_year.sub(take, text)
+    waiting = None
+    for token in re.finditer(rf"(?P<year>{year})|(?P<value>{value})", rest):
+        if token["year"]:
+            waiting = token["year"]
+        elif waiting:
+            found[waiting].add(token["value"])
+            waiting = None
+    return all(found[key] and found[key] <= set(group) for key, group in by_year.items())
 
 
 def grade(question: dict, answer: AgentAnswer) -> bool:
@@ -37,8 +75,10 @@ def grade(question: dict, answer: AgentAnswer) -> bool:
     if kind == "sql":
         if not question["expected"]:
             raise ValueError(f"no expected values: {question.get('id')}")
+        aliases = question.get("also_accept", {})
         return answer.status == "answered" and all(
-            contains(answer.answer, value) for value in question["expected"]
+            any(contains(answer.answer, v) for v in [value, *aliases.get(value, [])])
+            for value in question["expected"]
         )
     if kind == "docs":
         return (
@@ -46,7 +86,15 @@ def grade(question: dict, answer: AgentAnswer) -> bool:
             and question["source"] in [source.file for source in answer.sources]
             and all(
                 any(contains(answer.answer, variant) for variant in group)
-                for group in question["must_include"]
+                for group in question.get("must_include", [])
+            )
+            and not any(
+                contains(answer.answer, phrase)
+                for phrase in question.get("must_not_include", [])
+            )
+            and (
+                "by_year" not in question
+                or values_bound_to_years(answer.answer, question["by_year"])
             )
         )
     raise ValueError(f"unknown question type: {kind!r}")

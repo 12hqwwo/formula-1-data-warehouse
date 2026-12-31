@@ -3,11 +3,16 @@
     python eval/run.py --set dev --delay 10
 
 Each answer is saved at once. A new run skips the saved questions, so a run that
-stopped on the quota can be finished later. Answers are graded again every time,
-and the score is printed only when every question has an answer.
+stopped on the quota can be finished later. A saved answer is asked again when the
+question, the model, the code, the knowledge notes, the SQL or the data changed.
+Answers are graded again every time, and the score is printed only when every
+question has an answer. Exit code 2 means the run is not complete.
+
+Read eval/README.md before publishing a score.
 """
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -30,6 +35,15 @@ from f1_agent.config import get_settings
 from score import grade
 
 EVAL_DIR = Path(__file__).resolve().parent
+ROOT = EVAL_DIR.parent
+# Everything that can change what the agent answers, apart from the model.
+FINGERPRINTED = (
+    "src/f1_agent/**/*.py",
+    "sql/*.sql",
+    "docs/knowledge/*.md",
+    "data/*.csv",
+    "pyproject.toml",
+)
 QUESTION_FILES = {"test": "questions.yaml", "dev": "dev_questions.yaml"}
 # This many failures in a row means the model is down or the key is wrong.
 MAX_UNAVAILABLE = 3
@@ -49,18 +63,50 @@ def gold_values(rows: list[tuple]) -> list[str]:
     ]
 
 
+def fingerprint(model: str, root: Path = ROOT) -> str:
+    """A hash of the model name and of the files behind the agent's answers."""
+    digest = hashlib.sha256(model.encode())
+    for pattern in FINGERPRINTED:
+        for file in sorted(root.glob(pattern)):
+            # Line endings differ between checkouts and change no answer.
+            content = file.read_bytes().replace(b"\r\n", b"\n")
+            digest.update(f"\0{file.relative_to(root).as_posix()}\0{len(content)}\0".encode())
+            digest.update(content)
+    return digest.hexdigest()[:16]
+
+
 def _read(path: Path) -> dict[str, dict]:
     if not path.exists():
         return {}
-    lines = path.read_text(encoding="utf-8").splitlines()
-    return {record["id"]: record for record in map(json.loads, lines)}
+    records = {}
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue  # blank, or cut off when a run was killed
+        records[record["id"]] = record
+    return records
 
 
-def _pending(questions: list[dict], records: dict[str, dict]) -> list[dict]:
-    """Questions without a saved answer to their current wording."""
-    return [
-        q for q in questions if records.get(q["id"], {}).get("question") != q["question"]
-    ]
+def _append(path: Path, record: dict) -> None:
+    # A cut-off last line must not swallow the new record.
+    content = path.read_bytes() if path.exists() else b""
+    cut_off = content and not content.endswith(b"\n")
+    with path.open("a", encoding="utf-8") as file:
+        file.write(("\n" if cut_off else "") + json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def _pending(questions: list[dict], records: dict[str, dict], version: str) -> list[dict]:
+    """Questions without a saved answer to this wording from this version of the agent."""
+
+    def answered(question: dict) -> bool:
+        record = records.get(question["id"], {})
+        return (record.get("question"), record.get("fingerprint")) == (
+            question["question"],
+            version,
+        )
+
+    return [q for q in questions if not answered(q)]
 
 
 def evaluate(
@@ -69,11 +115,16 @@ def evaluate(
     run_query: Callable[[str], list[tuple]],
     path: Path,
     model: str,
+    version: str,
     delay: float,
     sleep: Callable[[float], None] = time.sleep,
     out: Callable[[str], None] = print,
-) -> None:
-    """Ask the pending questions, save the answers in path and print the result."""
+) -> bool:
+    """Ask the pending questions, save the answers in path and print the result.
+
+    version is the fingerprint of the agent. Returns whether every question of the
+    set now has an answer.
+    """
     # All gold queries run first, so a broken one costs no model calls.
     questions = [
         {**q, "expected": gold_values(run_query(q["gold_sql"]))} if q["type"] == "sql" else q
@@ -81,7 +132,7 @@ def evaluate(
     ]
     path.parent.mkdir(parents=True, exist_ok=True)
     unavailable = 0
-    for number, question in enumerate(_pending(questions, _read(path))):
+    for number, question in enumerate(_pending(questions, _read(path), version)):
         if number:
             sleep(delay)
         try:
@@ -103,15 +154,16 @@ def evaluate(
             "type": question["type"],
             "question": question["question"],
             "model": model,
+            "fingerprint": version,
             "date": datetime.now().astimezone().isoformat(timespec="seconds"),
             "expected": question.get("expected"),
             "correct": grade(question, answer),
             **answer.model_dump(),
         }
-        with path.open("a", encoding="utf-8") as file:
-            file.write(json.dumps(record, ensure_ascii=False) + "\n")
+        _append(path, record)
         out(f"{question['id']}: {'correct' if record['correct'] else 'wrong'}")
-    _report(questions, _read(path), path.with_suffix(".summary.json"), model, out)
+    summary_path = path.with_suffix(".summary.json")
+    return _report(questions, _read(path), summary_path, model, version, out)
 
 
 def _report(
@@ -119,14 +171,15 @@ def _report(
     records: dict[str, dict],
     summary_path: Path,
     model: str,
+    version: str,
     out: Callable[[str], None],
-) -> None:
-    left = len(_pending(questions, records))
+) -> bool:
+    left = len(_pending(questions, records, version))
     if left:
         # A summary of an older question set must not pass for the current one.
         summary_path.unlink(missing_ok=True)
         out(f"{left} questions left; no score until all are answered.")
-        return
+        return False
     by_type: dict[str, list[int]] = {}
     wrong = []
     for question in questions:
@@ -140,6 +193,7 @@ def _report(
     dates = sorted(records[q["id"]]["date"] for q in questions)
     summary = {
         "model": model,
+        "fingerprint": version,
         "first_answer": dates[0],
         "last_answer": dates[-1],
         "correct": len(questions) - len(wrong),
@@ -154,6 +208,11 @@ def _report(
     out(f"LLM calls in the saved answers: {summary['llm_calls']}")
     if wrong:
         out(f"wrong: {', '.join(wrong)}")
+    out(
+        f"Automatic grade. Before publishing, read all {len(questions)} answers and report "
+        "manual overrides separately, with reasons (eval/README.md)."
+    )
+    return True
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -170,15 +229,16 @@ def main(argv: list[str] | None = None) -> int:
         print(error, file=sys.stderr)
         return 1
     safe_model = re.sub(r"[^\w.-]", "-", settings.gemini_model)
-    evaluate(
+    complete = evaluate(
         load_questions(args.name),
         agent,
         lambda query: sql_runner.run(settings.reader_dsn, query).rows,
         EVAL_DIR / "runs" / f"{args.name}-{safe_model}.jsonl",
         settings.gemini_model,
+        fingerprint(settings.gemini_model),
         args.delay,
     )
-    return 0
+    return 0 if complete else 2
 
 
 if __name__ == "__main__":

@@ -158,12 +158,11 @@ def retirements(year: int, status: str) -> int:
     return len(frame[(frame.year == year) & (frame.status == status) & (frame.positionText == "R")])
 
 
-def youngest_winner() -> list:
+def youngest_winner() -> str:
     frame = results()
     won = frame[frame.place == 1].merge(read("drivers")[["driverId", "dob"]], on="driverId")
     age = pd.to_datetime(won.date) - pd.to_datetime(won.dob)
-    best = driver(top(age.groupby(won.driverId).min(), lowest=True))
-    return [best.forename, best.surname]
+    return driver(top(age.groupby(won.driverId).min(), lowest=True)).surname
 
 
 ANSWERS = {
@@ -186,7 +185,7 @@ ANSWERS = {
     "sql-15": lambda: [pole(2016, "Monaco Grand Prix")],
     "sql-16": lambda: [winner(2022, "Austrian Grand Prix", "sprint_results")],
     "sql-17": lambda: [retirements(2005, "Engine")],
-    "sql-18": youngest_winner,
+    "sql-18": lambda: [youngest_winner()],
 }
 
 

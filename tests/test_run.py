@@ -42,14 +42,15 @@ def gold(query):
     return [(41,)]
 
 
-def go(tmp_path, agent, questions=QUESTIONS, delay=0, sleep=None):
+def go(tmp_path, agent, questions=QUESTIONS, delay=0, sleep=None, fingerprint="f1"):
     lines = []
-    run.evaluate(
+    go.complete = run.evaluate(
         questions,
         agent,
         gold,
         tmp_path / "runs" / "dev-m.jsonl",
         "m",
+        fingerprint,
         delay=delay,
         sleep=sleep or (lambda seconds: None),
         out=lines.append,
@@ -71,6 +72,8 @@ def test_complete_run_records_and_prints_the_score(tmp_path):
     first = records(tmp_path)[0]
     assert first["model"] == "m" and first["expected"] == ["41"] and first["date"]
     assert "3/3" in out and "sql 1/1" in out and "refuse 2/2" in out
+    assert go.complete and "read all 3 answers" in out
+    assert first["fingerprint"] == "f1"
     summary = json.loads((tmp_path / "runs" / "dev-m.summary.json").read_text("utf-8"))
     assert summary["correct"] == 3 and summary["llm_calls"] == 6 and summary["wrong"] == []
 
@@ -86,6 +89,7 @@ def test_quota_stops_without_recording_and_resumes(tmp_path):
     assert agent.asked == ["qa", "qb"]
     assert [r["id"] for r in records(tmp_path)] == ["a"]
     assert "2 questions left" in out and "/3" not in out
+    assert not go.complete
     assert not (tmp_path / "runs" / "dev-m.summary.json").exists()
 
     resumed = FakeAgent(*ALL_RIGHT[1:])
@@ -146,7 +150,7 @@ def test_docs_gold_is_in_its_source_and_not_in_the_question():
         if q["type"] != "docs":
             continue
         text = (KNOWLEDGE / q["source"]).read_text(encoding="utf-8")
-        for group in q["must_include"]:
+        for group in q.get("must_include", []) + list(q.get("by_year", {}).values()):
             assert any(contains(text, v) for v in group), (q["id"], group)
             assert not any(contains(q["question"], v) for v in group), (q["id"], group)
 
@@ -155,3 +159,43 @@ def test_crosscheck_covers_every_graded_sql_question():
     crosscheck = pytest.importorskip("crosscheck")
     ids = {q["id"] for q in run.load_questions("test") if q["type"] == "sql"}
     assert set(crosscheck.ANSWERS) == ids
+
+
+def test_changed_fingerprint_asks_everything_again(tmp_path):
+    go(tmp_path, FakeAgent(*ALL_RIGHT))
+    agent = FakeAgent(*ALL_RIGHT)
+    assert "3/3" in go(tmp_path, agent, fingerprint="f2")
+    assert agent.asked == ["qa", "qb", "qc"]
+
+
+@pytest.mark.parametrize("tail", ["\n\n", '{"id": "c", "ques', "\n{bad\n"])
+def test_blank_or_truncated_lines_are_skipped(tmp_path, tail):
+    go(tmp_path, FakeAgent(reply(), reply("no_data"), QuotaExceeded("limit")))
+    path = tmp_path / "runs" / "dev-m.jsonl"
+    path.write_text(path.read_text("utf-8") + tail, encoding="utf-8")
+    agent = FakeAgent(reply("out_of_scope"))
+    assert "3/3" in go(tmp_path, agent)
+    assert agent.asked == ["qc"]
+    # The new record did not join the broken line.
+    assert "3/3" in go(tmp_path, FakeAgent())
+
+
+def test_fingerprint_covers_model_code_and_knowledge(tmp_path):
+    for name in ("src/f1_agent/agent/prompt.py", "docs/knowledge/a.md", "sql/a.sql"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_bytes(b"one\n")
+    first = run.fingerprint("m", tmp_path)
+    assert run.fingerprint("other", tmp_path) != first
+    (tmp_path / "docs/knowledge/a.md").write_bytes(b"one\r\n")
+    assert run.fingerprint("m", tmp_path) == first
+    for name in ("src/f1_agent/agent/prompt.py", "docs/knowledge/a.md", "sql/a.sql"):
+        before = run.fingerprint("m", tmp_path)
+        (tmp_path / name).write_bytes(b"two\n")
+        assert run.fingerprint("m", tmp_path) != before, name
+
+
+@pytest.mark.parametrize("complete,code", [(True, 0), (False, 2)])
+def test_exit_code_tells_an_early_stop(monkeypatch, complete, code):
+    monkeypatch.setattr(run, "build_agent", lambda settings: None)
+    monkeypatch.setattr(run, "evaluate", lambda *args, **kwargs: complete)
+    assert run.main(["--set", "dev"]) == code

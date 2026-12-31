@@ -23,13 +23,15 @@
 
 - id: dev-03
   type: sql
-  question: Who won the 1996 Monaco Grand Prix?
+  question: >-
+    Which driver set the fastest lap (fastest lap rank 1) of the 2010 Turkish Grand
+    Prix?
   gold_sql: |
     SELECT d.surname
     FROM f1.fact_race_result f
     JOIN f1.dim_driver d ON d.driver_id = f.driver_id
     JOIN f1.dim_race r ON r.race_id = f.race_id
-    WHERE r.year = 1996 AND r.name = 'Monaco Grand Prix' AND f.position = 1
+    WHERE r.year = 2010 AND r.name = 'Turkish Grand Prix' AND f.fastest_lap_rank = 1
 
 - id: dev-04
   type: sql
@@ -49,17 +51,17 @@
 
 - id: dev-06
   type: docs
-  question: From which season is fastest lap data available in the database?
+  question: From which season did drivers who shared a car stop scoring points for it?
   must_include:
-    - ["2004"]
-  source: data_coverage.md
+    - ["1958"]
+  source: scoring_rules.md
 
 - id: dev-07
   type: docs
-  question: How many points was a Grand Prix win worth in the 1975 season, without any bonus?
+  question: What does a grid value of 0 mean in the race results table?
   must_include:
-    - ["9", "nine"]
-  source: scoring_rules.md
+    - ["pit lane", "pitlane", "pit-lane"]
+  source: schema.md
 
 - id: dev-08
   type: refuse

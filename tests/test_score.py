@@ -3,6 +3,7 @@
 import pytest
 
 from f1_agent.agent.service import AgentAnswer, Source
+from run import load_questions
 from score import contains, grade
 
 
@@ -79,3 +80,86 @@ def test_refuse_needs_exact_status():
 def test_unknown_type_is_an_error():
     with pytest.raises(ValueError):
         grade({"type": "other"}, answer())
+
+
+def graded(question_id, text, source):
+    question = next(q for q in load_questions("test") if q["id"] == question_id)
+    return grade(question, answer(text=text, files=[source]))
+
+
+@pytest.mark.parametrize(
+    "text,ok",
+    [
+        ("8 points in 2021 and 3 points in 2022", False),
+        ("In 2021 the winner got 8 points, in 2022 it was 3.", False),
+        ("2021: 8; 2022: 3", False),
+        ("3 points in 2021 and 8 points in 2022", True),
+        ("In 2021 the sprint winner got 3 points; in 2022 the winner got 8 points.", True),
+        ("Three points in 2021, rising to eight in 2022.", True),
+        ("3 (2021) and 8 (2022)", True),
+        ("3 points in 2021; from 2022, 8 points.", True),
+        ("In 2021 only the top three scored (3, 2, 1). From 2022 the winner gets 8.", True),
+        ("3 points for the winner in 2021 and 8 in 2022", True),
+        ("3, 2, 1 in 2021 and 8, 7, 6, 5, 4, 3, 2, 1 from 2022", True),
+        ("8, 7, 6 in 2021 and 3, 2, 1 in 2022", False),
+        ("3 and 8 points", False),
+        ("3 points in 2021", False),
+    ],
+)
+def test_sprint_points_are_bound_to_their_year(text, ok):
+    assert graded("docs-02", text, "scoring_rules.md") is ok
+
+
+@pytest.mark.parametrize(
+    "text,ok",
+    [
+        ("Double points at the last Grand Prix of the season", True),
+        ("The final Grand Prix awarded double points", True),
+        ("Double points were given in the season-ending race", True),
+        ("The finale awarded double points", True),
+        ("Half points, not double, at the final race", False),
+        ("The winner of the final race got 50 points", False),
+    ],
+)
+def test_double_points_wordings(text, ok):
+    assert graded("docs-03", text, "scoring_rules.md") is ok
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "In the 1950s and again from 2019 to 2024",
+        "1950 to 1959 and 2019-24",
+        "1950 to 1959 and 2019\u201324",
+        "1950 to 1959, and from 2019 until removed in 2025",
+    ],
+)
+def test_fastest_lap_period_wordings(text):
+    assert graded("docs-04", text, "scoring_rules.md")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "A retirement where the driver is not given a classification",
+        "A retirement with no classification",
+        "The driver retired and isn't classified",
+        "The driver retired and isn\u2019t classified",
+    ],
+)
+def test_dnf_wordings(text):
+    assert graded("docs-06", text, "metrics.md")
+
+
+@pytest.mark.parametrize("text", ["British", "Britain has the most champions"])
+def test_britain_is_accepted(text):
+    assert grade(
+        {**next(q for q in load_questions("test") if q["id"] == "sql-12"),
+         "expected": ["British"]},
+        answer(text=text),
+    )
+
+
+def test_youngest_winner_needs_the_surname_only():
+    question = next(q for q in load_questions("test") if q["id"] == "sql-18")
+    assert "forename" not in question["gold_sql"]

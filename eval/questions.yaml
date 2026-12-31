@@ -1,6 +1,7 @@
 # The 30 graded questions. Do not tune the prompt on these; use dev_questions.yaml.
 # sql: the answer must state every value of the one row that gold_sql returns.
-# docs: one variant of every must_include group, and the source file cited.
+# docs: one variant of every must_include group, none of must_not_include, each value
+#   of by_year bound to its year, and the source file cited.
 # refuse: the status must match.
 
 - id: sql-01
@@ -135,6 +136,8 @@
     GROUP BY d.nationality
     ORDER BY count(DISTINCT d.driver_id) DESC
     LIMIT 1
+  also_accept:
+    British: [Britain]
 
 - id: sql-13
   type: sql
@@ -203,7 +206,7 @@
   type: sql
   question: Who is the youngest driver ever to win a Grand Prix, up to the end of the 2024 season?
   gold_sql: |
-    SELECT d.forename, d.surname
+    SELECT d.surname
     FROM f1.fact_race_result f
     JOIN f1.dim_driver d ON d.driver_id = f.driver_id
     JOIN f1.dim_race r ON r.race_id = f.race_id
@@ -221,27 +224,29 @@
 - id: docs-02
   type: docs
   question: How many points did the winner of a sprint get in 2021, and how many in 2022?
-  must_include:
-    - ["3", "three"]
-    - ["8", "eight"]
+  by_year:
+    "2021": ["3", "three"]
+    "2022": ["8", "eight"]
   source: scoring_rules.md
 
 - id: docs-03
   type: docs
   question: What special points rule applied to one race of the 2014 season?
   must_include:
-    - ["double", "doubled", "50"]
-    - ["last race", "final race", "last round", "final round", "season finale", "Abu Dhabi"]
+    - ["double", "doubled"]
+    - ["last race", "final race", "last round", "final round", "last Grand Prix",
+       "final Grand Prix", "season-ending", "finale", "Abu Dhabi"]
+  must_not_include: ["half points", "half the points", "not double", "not doubled"]
   source: scoring_rules.md
 
 - id: docs-04
   type: docs
   question: In which periods did the fastest lap of a race earn a championship point?
   must_include:
-    - ["1950"]
-    - ["1959"]
+    - ["1950", "1950s"]
+    - ["1959", "1950s"]
     - ["2019"]
-    - ["2024"]
+    - ["2024", "2019-24", "2025"]
   source: scoring_rules.md
 
 - id: docs-05
@@ -259,7 +264,8 @@
   must_include:
     - ["retirement", "retirements", "retired", "retires"]
     - ["without classification", "without being classified", "not classified",
-       "not being classified", "unclassified"]
+       "not being classified", "unclassified", "not given a classification",
+       "no classification", "isn't classified"]
   source: metrics.md
 
 - id: docs-07
